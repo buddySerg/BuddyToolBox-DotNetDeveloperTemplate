@@ -7,6 +7,7 @@ using BTB.Core.Base;
 using BTB.Core.Dialogs;
 using BTB.Core.Enums;
 using BTB.Core.Localization;
+using BTB.Core.Navigation;
 using BTB.Core.Repositories;
 using BTB.Core.Security;
 using BTB.Core.Settings;
@@ -236,11 +237,10 @@ public partial class App : Application
         ILocalizationService localizationService = _host.Services.GetRequiredService<ILocalizationService>();
         localizationService.SetCulture(CultureInfo.GetCultureInfo(userSettingsService.CurrentSettings.UiCulture));
 
-        // Set Navigation to the Users as start
+        // Set Navigation to the Dashboard as start
         await splashViewModel.UpdateStatusAsync(StartupStep.LoadingUsers, 85);
-        // INavigationService navigationService = _host.Services.GetRequiredService<INavigationService>();
-        // await navigationService.NavigateAsync("users");
-
+        INavigationService navigationService = _host.Services.GetRequiredService<INavigationService>();
+        await navigationService.NavigateAsync("dashboard");
 
         // MainWindow and MainViewModel
         await splashViewModel.UpdateStatusAsync(StartupStep.StartingApplication, 100);

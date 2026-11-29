@@ -382,4 +382,22 @@ Möchtest du diese verwerfen?</value>
   <data name="Features.Users.Address" xml:space="preserve">
     <value>Adresse</value>
   </data>
+  <data name="Features.Dashboard.MenuLabel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Features.Dashboard.ContentLabel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Features.Dashboard.TotalUsers" xml:space="preserve">
+    <value>Gesamt Benutzer</value>
+  </data>
+  <data name="Features.Dashboard.ActiveUsers" xml:space="preserve">
+    <value>Aktive Benutzer</value>
+  </data>
+  <data name="Features.Dashboard.Users" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="Features.Dashboard.GuestUsers" xml:space="preserve">
+    <value>Gastbenutzer</value>
+  </data>
 </root>

@@ -7,6 +7,7 @@
 
     <!--  Do not rename. It is used by the IThemeService.  -->
     <Color x:Key="AccentColor">#FF0199ea</Color>
+    <SolidColorBrush x:Key="Brush.AccentColor" Color="{StaticResource AccentColor}" />
 
     <!--  Textbox  -->
     <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#FFffffff" />

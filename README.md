@@ -41,15 +41,16 @@ A modern .NET WPF application template built on a Feature-Based MVVM architectur
 - Configuration Management
 - User Management
 - User Authentication
+- Dashboard
 - WPF UI Integration
 - Clean, Modular and Maintainable Design
 - Reusable Components
 
 ## Technology Stack
-- C# & .NET
-- Dependency Injection
-- WPF
-- WPF UI 4.3.0
+- .NET & C# & WPF
+- Dependency Injection (DI)
+- Feature-Based MVVM architecture
+- WPF UI 4.3.0 (only Controls)
 - CommunityToolkit.Mvvm
 - Entity Framework Core
 - Microsoft SQL Server
@@ -62,7 +63,6 @@ Shared infrastructure and reusable components are separated from feature-specifi
 Each feature can encapsulate its own:
 - Views
 - ViewModels
-- Models
 - Services
 
 ## Requirements
@@ -108,7 +108,7 @@ See the [LICENSE](LICENSE.txt) file for details.
 
 ## Contact
 
-Have questions, feedback, or suggestions? Feel free to get in touch!
+Do you have any questions, feedback or suggestions? Feel free to contact me!
 
 **Sergej Steinke**
 

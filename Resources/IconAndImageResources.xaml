@@ -4,13 +4,12 @@
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
     <!--  Fluent Symbols  -->
-    <ui:SymbolIconSource x:Key="DashboardIcon" Symbol="Home24" />
+    <ui:SymbolIconSource x:Key="DashboardIcon" Symbol="Home20" />
 
-    <ui:SymbolIconSource x:Key="UsersIcon" Symbol="People24" />
+    <ui:SymbolIconSource x:Key="UsersIcon" Symbol="People20" />
 
-    <ui:SymbolIconSource x:Key="SettingsIcon" Symbol="Settings24" />
+    <ui:SymbolIconSource x:Key="SettingsIcon" Symbol="Settings20" />
 
-    <!--  Images  -->
-    <BitmapImage x:Key="LogoIcon" UriSource="/Resources/Images/Logo.png" />
+    <ui:SymbolIconSource x:Key="SoftwareIcon" Symbol="Desktop20" />
 
 </ResourceDictionary>

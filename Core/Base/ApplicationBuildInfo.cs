@@ -1,7 +1,10 @@
-﻿namespace BTB.Core.Base;
+﻿using System.Reflection;
+
+namespace BTB.Core.Base;
 
 /// <summary>
-/// Contains build-specific information and enabled project features.
+/// Contains Build-Information and enabled Project-Features. 
+/// See the *.csproj file for the Definition of the Build-Constants.
 /// </summary>
 public sealed record ApplicationBuildInfo
 {
@@ -11,4 +14,16 @@ public sealed record ApplicationBuildInfo
 #else
         false;
 #endif
+
+    public string ApplicationVersion { get; } =
+        Assembly.GetEntryAssembly()?
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?
+            .InformationalVersion?
+            .Split('+')[0] ?? "Unknown";
+
+    public string ApplicationCopyright { get; } =
+        Assembly.GetEntryAssembly()?
+            .GetCustomAttribute<AssemblyCopyrightAttribute>()?
+            .Copyright
+            ?? string.Empty;
 }

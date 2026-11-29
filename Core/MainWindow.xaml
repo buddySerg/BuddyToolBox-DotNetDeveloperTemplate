@@ -51,7 +51,7 @@
                     <TextBlock
                         FontSize="10"
                         Foreground="{DynamicResource Brush.TopBar.Text}"
-                        Text="{Binding AppVersion}" />
+                        Text="{Binding ApplicationState.Build.ApplicationVersion}" />
                 </Border>
             </Grid>
 

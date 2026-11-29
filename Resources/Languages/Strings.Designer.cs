@@ -250,6 +250,60 @@ namespace BTB.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Active users ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_ActiveUsers {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.ActiveUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dashboard ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_ContentLabel {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.ContentLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Guest users ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_GuestUsers {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.GuestUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Dashboard ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_MenuLabel {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.MenuLabel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Total users ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_TotalUsers {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.TotalUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Users ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_Users {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.Users", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Application settings could not be loaded. ähnelt.
         /// </summary>
         internal static string Features_Settings_ApplicationSettingsCouldNotBeLoaded {

@@ -382,4 +382,22 @@ Do you want to discard them?</value>
   <data name="Features.Users.Address" xml:space="preserve">
     <value>Address</value>
   </data>
+  <data name="Features.Dashboard.MenuLabel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Features.Dashboard.ContentLabel" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="Features.Dashboard.TotalUsers" xml:space="preserve">
+    <value>Total users</value>
+  </data>
+  <data name="Features.Dashboard.ActiveUsers" xml:space="preserve">
+    <value>Active users</value>
+  </data>
+  <data name="Features.Dashboard.Users" xml:space="preserve">
+    <value>Users</value>
+  </data>
+  <data name="Features.Dashboard.GuestUsers" xml:space="preserve">
+    <value>Guest users</value>
+  </data>
 </root>

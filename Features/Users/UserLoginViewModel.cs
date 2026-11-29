@@ -57,7 +57,7 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
         if (loginResult.IsSuccess)
         {
             _applicationState.SetCurrentUser(loginResult.Value);
-            _logger.LogInformation("User {UserName} logged in successfully.", UserName);
+            _logger.LogDebug("User {UserName} logged in successfully.", UserName);
             return true;
         }
         else

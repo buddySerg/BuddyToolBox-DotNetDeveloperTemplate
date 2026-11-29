@@ -1,4 +1,5 @@
 ﻿using BTB.Core.Navigation;
+using BTB.Features.Dashboard;
 using BTB.Features.Example;
 using BTB.Features.Settings;
 using BTB.Features.Users;
@@ -23,6 +24,7 @@ namespace BTB.Features
             services
                 .AddUsersFeature(navigation)
                 .AddSettingsFeature(navigation)
+                .AddDashboardFeature(navigation)
                 .AddExampleFeature();
 
             // Navigation

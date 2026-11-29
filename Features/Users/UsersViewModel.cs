@@ -249,7 +249,7 @@ namespace BTB.Features.Users
                         user.PropertyChanged -= User_PropertyChanged;
                         deletedUsers.Add(user);
 
-                        _logger.LogInformation("User {UserId} deleted successfully.", user.UserId);
+                        _logger.LogDebug("User {UserId} deleted successfully.", user.UserId);
                     }
                     else
                     {

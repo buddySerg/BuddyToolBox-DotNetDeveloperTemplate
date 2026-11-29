@@ -53,7 +53,7 @@ public abstract class RepositoryBase<TRepository>
         }
         catch (OperationCanceledException ex)
         {
-            _logger.LogInformation("Operation {ActionDescription} canceled. Message: {Message}", actionDescription, ex.Message);
+            _logger.LogDebug("Operation {ActionDescription} canceled. Message: {Message}", actionDescription, ex.Message);
             return Result<T>.Canceled($"{exceptionMessage} ({ex.Message})");
         }
         catch (DbUpdateException ex)

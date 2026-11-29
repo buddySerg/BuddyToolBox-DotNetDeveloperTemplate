@@ -7,8 +7,9 @@
     <!--  region: Typography  -->
     <FontFamily x:Key="Typography.FontFamily.Base">Segoe UI, Inter, Arial</FontFamily>
     <sys:Double x:Key="Typography.FontSize.H1">24</sys:Double>
-    <sys:Double x:Key="Typography.FontSize.H2">18</sys:Double>
-    <sys:Double x:Key="Typography.FontSize.H3">16</sys:Double>
+    <sys:Double x:Key="Typography.FontSize.H2">20</sys:Double>
+    <sys:Double x:Key="Typography.FontSize.H3">18</sys:Double>
+    <sys:Double x:Key="Typography.FontSize.H4">16</sys:Double>
     <sys:Double x:Key="Typography.FontSize.Body">14</sys:Double>
     <sys:Double x:Key="Typography.FontSize.Small">10</sys:Double>
 
