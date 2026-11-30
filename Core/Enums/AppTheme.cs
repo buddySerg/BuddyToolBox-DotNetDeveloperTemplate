@@ -1,7 +1,7 @@
-﻿namespace BTB.Core.Theme
+﻿namespace BTB.Core.Enums
 {
     /// <summary>
-    /// Represents the available themes for the application.
+    /// Available themes for the application.
     /// </summary>
     public enum AppTheme
     {

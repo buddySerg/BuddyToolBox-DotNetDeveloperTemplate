@@ -8,24 +8,30 @@ A modern .NET WPF application template built on a Feature-Based MVVM architectur
 <td align="center">
 <img src="docs/Images/Screen-01.png">
 <br>
-<b>Login</b>
+<b>Login (Light theme)</b>
 </td>
 <td align="center">
 <img src="docs/Images/Screen-02.png">
 <br>
-<b>Users</b>
+<b>Dashboard (Light theme)</b>
 </td>
 </tr>
 <tr>
 <td align="center">
 <img src="docs/Images/Screen-03.png">
 <br>
-<b>Edit User</b>
+<b>Settings (Light theme)</b>
 </td>
 <td align="center">
 <img src="docs/Images/Screen-04.png">
 <br>
-<b>Settings (Light Theme)</b>
+<b>Users (Dark theme)</b>
+</td>
+</tr>
+<tr><td align="center">
+<img src="docs/Images/Screen-05.png">
+<br>
+<b>Edit user (Dark theme)</b>
 </td>
 </tr>
 </table>
@@ -77,18 +83,6 @@ The project documentation provides detailed information about the architecture, 
 - [Documentation](docs/DOCUMENTATION.md)
 - [Build Instructions](docs/BUILD.md)
 - [Changelog](CHANGELOG.md)
-
-## Project Goals
-
-The project provides a production-ready foundation for building modern, scalable, and maintainable WPF applications.
-
-The template focuses on:
-
-- Scalability
-- Maintainability
-- Reusability
-- Developer Productivity
-- Clean Code Principles
 
 ## Feedback & Suggestions
 

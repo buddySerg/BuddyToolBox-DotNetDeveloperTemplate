@@ -2,31 +2,38 @@
 
 ## Prerequisites
 
-Before building the application, ensure the following software is installed:
-- .NET SDK 8.0 or later
-- Visual Studio
-- SQL Server (if required by the application)
-
-## Install Microsoft Extensions
-```bash
-dotnet add package Microsoft.Extensions.Hosting
-dotnet add package Microsoft.Extensions.Configuration
-dotnet add package Microsoft.Extensions.Configuration.Json
-```
-
-## Install Serilog Extensions
-```bash
-dotnet add package Serilog
-dotnet add package Serilog.Sinks.File
-dotnet add package Serilog.Extensions.Hosting
-dotnet add package Serilog.Settings.Configuration
-```
+Before building and running the application, make sure the following software is installed::
+- **.NET SDK 8.0 or later**
+- **Visual Studio 2022 or later**
+- **SQL Server** (if required by the application)
 
 ## Getting Started
-1. Clone the repository.
-2. Open the solution in Visual Studio.
-3. Restore NuGet packages.
-4. Update the SQL database settings in `appsettings.json`.
+Follow these steps to build and configure the application.
+
+### 1. Clone the repository
+Clone the repository to your local machine.
+
+### 2. Open the solution
+Open the solution file (.sln) in Visual Studio.
+
+### 3. Restore NuGet packages.
+Restore all required NuGet packages before building the application.
+
+You can do this through Visual Studio or by running:
+```cs
+dotnet restore
+```
+
+### 4. Configure Authentication
+Configure the authentication settings in the corresponding .csproj file according to your requirements.
+```CS
+<!-- Features -->
+<EnableAuthentication>true</EnableAuthentication>
+```
+Set EnableAuthentication to true to enable authentication or false to disable it.
+
+### 5. Configure the SQL Database
+Update the SQL database settings in appsettings.json according to your environment.
 ```json
 "Sql": {
     "Server": "localhost\\SQLEXPRESS",
@@ -36,11 +43,13 @@ dotnet add package Serilog.Settings.Configuration
     "Encrypt": true
   }
 ```
-5. Update the logging settings in `appsettings.json`.
+**Note:** Adjust the server name and database name to match your SQL Server configuration.
 
-   The application uses **Serilog** for logging.
+### 6. Configure Logging
+
+The application uses **Serilog** for structured logging.
    
-
+Update the Serilog configuration in appsettings.json according to your requirements.
 
 ```json
   "Serilog": {
@@ -70,11 +79,15 @@ dotnet add package Serilog.Settings.Configuration
     ]
   }
 ```
-6. Build and run the application.
+### 6. Build and run the application.
 
 ## Final Notes
 
-Thank you for using this project.
+Thank you for using the **.NET Developer Template!**
 
-I hope this project helps you build great applications. Have fun with it! 🚀
+I hope this template provides a solid foundation for your development projects.
+
+Happy coding and have fun building great applications!  🚀
+
+
 

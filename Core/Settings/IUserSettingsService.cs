@@ -16,11 +16,11 @@ public interface IUserSettingsService
     /// <summary>
     /// Loads settings from the repository and updates the current settings.
     /// </summary>
-    Task LoadAsync(CancellationToken cancellationToken = default);
+    Task LoadAsync();
 
     /// <summary>
     /// Applies updates to the current settings and persists them in the repository.
     /// </summary>
-    Task UpdateAsync(Action<UserSettings> update, CancellationToken cancellationToken = default);
+    Task UpdateAsync(Action<UserSettings> update);
     #endregion
 }

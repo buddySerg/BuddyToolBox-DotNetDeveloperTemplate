@@ -2,6 +2,8 @@
 using System.Windows;
 using System.Windows.Media;
 
+using BTB.Core.Enums;
+
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -21,7 +23,7 @@ public sealed class ThemeService : IThemeService
 
     #region Public Properties
     /// <summary>
-    /// Gets the theme currently applied to the application.
+    /// Theme currently applied to the application.
     /// </summary>
     public AppTheme CurrentTheme { get; private set; } = AppTheme.Dark;
     #endregion

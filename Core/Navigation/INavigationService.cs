@@ -6,17 +6,17 @@ namespace BTB.Core.Navigation;
 public interface INavigationService
 {
     /// <summary>
-    /// Indicates whether the navigation service can navigate back to the previous page.
+    /// Indicates whether the navigation service can navigate back.
     /// </summary>
     bool CanGoBack { get; }
 
     /// <summary>
     /// Navigates to the specified route asynchronously.
     /// </summary>
-    Task NavigateAsync(string route, CancellationToken cancellationToken = default);
+    Task NavigateAsync(string route);
 
     /// <summary>
-    /// Navigates back to the previous page asynchronously.
+    /// Navigates back asynchronously.
     /// </summary>
-    Task GoBackAsync(CancellationToken cancellationToken = default);
+    Task GoBackAsync();
 }

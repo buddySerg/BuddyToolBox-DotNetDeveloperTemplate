@@ -22,14 +22,12 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
 
     #region Public Properties
     /// <summary>
-    /// Gets the path to the JSON file.
+    /// The path to the JSON file.
     /// </summary>
     public string FilePath => _filePath;
     #endregion
 
-    /// <summary>
-    /// Cunstructor
-    /// </summary>
+    // Cunstructor
     public JsonRepository(string path, ILogger<JsonRepository<T>> logger, JsonSerializerOptions? options = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
@@ -59,7 +57,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
     /// <summary>
     /// Asynchronously loads the JSON data from the file.
     /// </summary>
-    public async Task<T> LoadAsync(CancellationToken cancellationToken = default)
+    public async Task<T> LoadAsync()
     {
         if (!File.Exists(_filePath))
         {
@@ -76,7 +74,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
                 BufferSize,
                 FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-            return await JsonSerializer.DeserializeAsync<T>(stream, _options, cancellationToken) ?? new T();
+            return await JsonSerializer.DeserializeAsync<T>(stream, _options) ?? new T();
 
         }
         catch (JsonException ex)
@@ -98,7 +96,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
     /// <summary>
     /// Asynchronously serializes the specified model to JSON and saves it to the configured file.
     /// </summary>
-    public async Task SaveAsync(T model, CancellationToken cancellationToken = default)
+    public async Task SaveAsync(T model)
     {
         ArgumentNullException.ThrowIfNull(model);
 
@@ -109,19 +107,14 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
             Directory.CreateDirectory(directory);
         }
 
-        await _writeLock.WaitAsync(cancellationToken);
+        await _writeLock.WaitAsync();
 
         string tempFile = "";
 
         try
         {
             tempFile = CreateTempFilePath();
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            await WriteTempFileAsync(tempFile, model, cancellationToken);
-
-            cancellationToken.ThrowIfCancellationRequested();
+            await WriteTempFileAsync(tempFile, model);
 
             // Replace the destination only after the complete JSON document has been successfully written.
             File.Move(tempFile, _filePath, overwrite: true);
@@ -170,9 +163,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
 
         string json = JsonSerializer.Serialize(data);
 
-        return JsonSerializer.Deserialize<T>(json)
-               ?? throw new InvalidOperationException(
-                   $"Failed to clone {typeof(T).Name}.");
+        return JsonSerializer.Deserialize<T>(json) ?? throw new InvalidOperationException($"Failed to clone {typeof(T).Name}.");
     }
 
     /// <summary>
@@ -204,7 +195,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
     /// <summary>
     /// Asynchronously serializes the specified model to a temporary file and flushes all buffered data to disk.
     /// </summary>
-    private async Task WriteTempFileAsync(string tempFile, T model, CancellationToken cancellationToken)
+    private async Task WriteTempFileAsync(string tempFile, T model)
     {
         await using FileStream stream = new(
             tempFile,
@@ -217,11 +208,10 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
         await JsonSerializer.SerializeAsync(
             stream,
             model,
-            _options,
-            cancellationToken);
+            _options);
 
         // Ensure all buffered data is flushed before the file becomes the new destination.
-        await stream.FlushAsync(cancellationToken);
+        await stream.FlushAsync();
     }
 
     /// <summary>

@@ -1,4 +1,4 @@
-﻿using BTB.Core.Security;
+﻿using BTB.Core.Helpers;
 using BTB.Core.Settings;
 
 using Microsoft.Data.SqlClient;
@@ -10,8 +10,9 @@ namespace BTB.Data.Database;
 /// </summary>
 public sealed class SqlConnectionStringFactory : IConnectionStringFactory
 {
+    #region Private Fields
     private readonly IEncryptionService _encryptionService;
-
+    #endregion
 
     // Constructor
     public SqlConnectionStringFactory(IEncryptionService encryptionService)

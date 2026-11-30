@@ -1,64 +1,62 @@
 # Authentication
 
-## Overview
+## 1. Overview
 
 The application supports optional authentication based on user accounts stored in the database.
 
-Authentication is automatically enabled when at least one active user has a password configured. If no active user has a password, the application starts without requiring a login.
+Authentication can be enabled or disabled through the EnableAuthentication project property in the .csproj file.
 
-## Startup Flow
+When enabled, authentication is automatically required if at least one active user has a password configured. Otherwise, the application starts without requiring a login.
+This allows administrators to create and configure initial user accounts before enforcing authentication.
 
-1. Load application settings.
-2. Apply theme and localization.
-3. Execute database migrations.
-4. Determine whether authentication is required.
-5. Store the result in `ApplicationState.IsAuthenticationRequired`.
 
-## Authentication Requirement
+## 2. Configuration
 
-Authentication is considered required when at least one active user has a non-empty password.
+Authentication is controlled through the EnableAuthentication property in the .csproj file.
+
+
+```xml
+<!-- Features -->
+<EnableAuthentication>true</EnableAuthentication>
+```
+The setting determines whether the authentication functionality is available in the application.
+
+When enabled, the application additionally checks the database to determine whether user authentication is required.
+
+## 3. Login
+
+User authentication is performed through `IUserService`.
 
 ```csharp
-await IUserRepository.IsAuthenticationRequiredAsync();
+await IUserService.LoginAsync( userName, password);
 ```
 
-## Login Process
+A login succeeds only when all of the following conditions are met:
 
-User authentication is performed through `IUserRepository`.
-
-```csharp
-await IUserRepository.LoginAsync(
-    userName,
-    password);
-```
-
-A login succeeds only when:
-
-- The user exists.
+- The user account exists.
 - The user account is active.
-- The provided password matches the stored encrypted password.
+- The provided password matches the stored password.
 
 After successful authentication:
 
-- `ApplicationState.CurrentUser` is assigned.
-- `ApplicationState.IsLoggedIn` becomes `true`.
-- The `CurrentUserChanged` event is raised.
+- ApplicationState.CurrentUser is assigned.
+- ApplicationState.IsLoggedIn is set to true.
+- The CurrentUserChanged event is raised.
 
-## Password Management
+## 4. Password Management
 
 Passwords are not editable directly.
 
-When editing a user:
+When editing or creating a user account, the following rules apply:
 
 - Existing passwords remain unchanged.
 - A new password is only stored when a value is entered in the password field.
 - Leaving the password field empty preserves the currently stored password.
+- Passwords are encrypted using IEncryptionService before they are stored in the database.
 
-Passwords are encrypted using `IEncryptionService` before they are stored in the database.
+## 5. Application State
 
-## Application State
-
-Authentication state is managed through `ApplicationState`.
+Authentication-related state is managed centrally through ```ApplicationState```.
 
 ### Properties
 
@@ -74,15 +72,23 @@ Authentication state is managed through `ApplicationState`.
 SetCurrentUser(User user);
 Logout();
 ```
-
+- SetCurrentUser(User user) updates the currently authenticated user.
+- Logout() terminates the current user session and resets the authentication state.
 ### Events
 
 ```csharp
 CurrentUserChanged
 ```
 
-## Initial Installation
+### 6. Initial Setup
+For a fresh installation, authentication is enabled at the project level 
+but is not enforced until at least one active user has a password configured.
 
-For a fresh installation, authentication is disabled until at least one active user receives a password.
+This allows administrators to:
 
-This allows administrators to create and configure initial user accounts before enforcing authentication.
+- Start the application without authentication.
+- Create initial user accounts.
+- Configure user passwords.
+- Automatically enforce authentication once a password has been assigned.
+
+No additional configuration changes are required after creating the initial user account.

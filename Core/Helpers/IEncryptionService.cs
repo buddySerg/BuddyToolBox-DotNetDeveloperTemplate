@@ -1,4 +1,4 @@
-﻿namespace BTB.Core.Security;
+﻿namespace BTB.Core.Helpers;
 
 /// <summary>
 /// Defines services for encrypting and decrypting text.

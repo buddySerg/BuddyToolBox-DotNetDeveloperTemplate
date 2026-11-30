@@ -225,7 +225,7 @@
                     <ui:PasswordBox
                         Grid.Row="13"
                         Grid.Column="2"
-                        Password="{Binding User.NewPassword}"
+                        Password="{Binding User.NewPassword, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged}"
                         Style="{StaticResource Form.TextBoxStyle}"
                         Visibility="{Binding ShowAuthenticationData, Converter={StaticResource BooleanToVisibilityConverter}}" />
 

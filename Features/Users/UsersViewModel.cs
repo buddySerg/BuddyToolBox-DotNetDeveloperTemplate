@@ -53,7 +53,7 @@ namespace BTB.Features.Users
         private bool _isBusy;
         #endregion
 
-        #region Constructor
+        // Constructor
         /// <summary>
         /// Initializes a new instance of the users view model.
         /// </summary>
@@ -65,21 +65,20 @@ namespace BTB.Features.Users
             _navigationService = navigationService;
             _dialogService = dialogService;
         }
-        #endregion
 
         #region Navigation
         /// <summary>
         /// Loads users when navigation enters this view.
         /// </summary>
-        public async Task OnNavigatedToAsync(RouteContext context, CancellationToken cancellationToken = default)
+        public async Task OnNavigatedToAsync(RouteContext context)
         {
-            await LoadAsync(cancellationToken);
+            await LoadAsync();
         }
 
         /// <summary>
         /// Releases user subscriptions when navigation leaves this view.
         /// </summary>
-        public Task OnNavigatedFromAsync(RouteContext context, CancellationToken cancellationToken = default)
+        public Task OnNavigatedFromAsync(RouteContext context)
         {
             UnsubscribeUsers();
             _logger.LogDebug("Users view deactivated.");
@@ -107,7 +106,7 @@ namespace BTB.Features.Users
         /// Loads all users from the repository and refreshes the list in the view.
         /// </summary>
         [RelayCommand]
-        private async Task LoadAsync(CancellationToken cancellationToken)
+        private async Task LoadAsync()
         {
             if (IsBusy)
             {
@@ -119,7 +118,7 @@ namespace BTB.Features.Users
             {
                 IsBusy = true;
 
-                Result<List<User>> result = await _repository.GetAllAsync(cancellationToken);
+                Result<List<User>> result = await _repository.GetAllAsync();
 
                 if (!result.IsSuccess)
                 {
@@ -150,11 +149,6 @@ namespace BTB.Features.Users
                 SelectedUserCount = Users.Count(x => x.IsSelected);
 
                 _logger.LogDebug("Successfully loaded {Count} users.", Users.Count);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                _logger.LogDebug("Loading users was canceled.");
-                throw;
             }
             catch (Exception ex)
             {
@@ -217,7 +211,7 @@ namespace BTB.Features.Users
         [RelayCommand(CanExecute = nameof(CanRefresh))]
         private async Task RefreshAsync()
         {
-            await LoadAsync(cancellationToken: CancellationToken.None);
+            await LoadAsync();
         }
 
         /// <summary>

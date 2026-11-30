@@ -78,7 +78,7 @@
         <UniformGrid
             Grid.Row="1"
             Margin="0"
-            Columns="3">
+            Columns="4">
             <ui:Card>
 
                 <StackPanel>

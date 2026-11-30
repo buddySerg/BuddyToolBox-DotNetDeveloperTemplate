@@ -1,10 +1,10 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 
-namespace BTB.Core.Security;
+namespace BTB.Core.Helpers;
 
 /// <summary>
-/// Provides encryption and decryption using the Windows Data Protection API scoped to the current user.
+/// Provides encryption and decryption using the Windows Data Protection API.
 /// </summary>
 public sealed class DpapiEncryptionService : IEncryptionService
 {
@@ -23,7 +23,7 @@ public sealed class DpapiEncryptionService : IEncryptionService
     }
 
     /// <summary>
-    /// Decodes and decrypts a Base64-encoded value for the current user.
+    /// Decodes and decrypts a Base64-encoded value.
     /// </summary>
     public string? Decrypt(string? encryptedText)
     {
@@ -35,7 +35,6 @@ public sealed class DpapiEncryptionService : IEncryptionService
         try
         {
             byte[] encryptedBytes = Convert.FromBase64String(encryptedText);
-
             byte[] decryptedBytes = ProtectedData.Unprotect(encryptedBytes, optionalEntropy: null, scope: DataProtectionScope.CurrentUser);
             return Encoding.UTF8.GetString(decryptedBytes);
         }

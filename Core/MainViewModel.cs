@@ -1,16 +1,13 @@
 using BTB.Core.Base;
-using BTB.Core.Dialogs;
 using BTB.Core.Localization;
 using BTB.Core.Navigation;
+using BTB.Core.Services;
 using BTB.Core.Theme;
-using BTB.Data.Entities;
 using BTB.Features.Navigation;
-using BTB.Features.Users;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace BTB.Core
@@ -19,10 +16,9 @@ namespace BTB.Core
     {
 
         #region Private fields
-        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<MainViewModel> _logger;
-        private readonly IDialogService _dialogService;
         private readonly INavigationService _navigationService;
+        private readonly IAuthenticationService _authenticationService;
         #endregion
 
         #region Public properties
@@ -40,21 +36,19 @@ namespace BTB.Core
 
         // Constructor
         public MainViewModel(
-            IServiceProvider serviceProvider,
             ILocalizationService localization,
             ThemeViewModel theme,
             NavigationViewModel navigationViewModel,
             ILogger<MainViewModel> logger,
             LocalizationViewModel localizationViewModel,
-            IDialogService dialogService,
             INavigationService navigationService,
+            IAuthenticationService authenticationService,
             ApplicationState applicationState)
         : base(localization)
         {
-            _serviceProvider = serviceProvider;
             _logger = logger;
             _navigationService = navigationService;
-            _dialogService = dialogService;
+            _authenticationService = authenticationService;
 
             _applicationState = applicationState;
             _applicationState.CurrentUserChanged += OnCurrentUserChanged;
@@ -90,27 +84,19 @@ namespace BTB.Core
         [RelayCommand]
         private async Task LoginAsync()
         {
-            UserLoginViewModel? userLoginViewModel = _serviceProvider.GetRequiredService<UserLoginViewModel>();
-
-            await _dialogService.Show(
-                userLoginViewModel,
-                Translate["Features.Users.Login"],
-                new DialogOptions
-                {
-                    PrimaryButtonText = Translate["Features.Users.Login"],
-                    PrimaryButtonValidation = userLoginViewModel.ValidateLoginAsync
-                });
+            await _authenticationService.ShowLoginAsync();
+            _logger.LogDebug("User {UserId} logged in.", ApplicationState.CurrentUser?.UserName);
         }
 
         [RelayCommand]
         /// <summary>
         /// Log out the current user.
         /// </summary>
-        private async Task LogoutAsync()
+        private Task LogoutAsync()
         {
-            User? user = ApplicationState.CurrentUser;
+            _logger.LogDebug("User {UserId} logged out.", ApplicationState.CurrentUser?.UserName);
             ApplicationState.Logout();
-            _logger.LogDebug("User {UserId} logged out.", user?.UserName);
+            return Task.CompletedTask;
         }
         #endregion
     }

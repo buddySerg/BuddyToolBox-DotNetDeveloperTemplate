@@ -9,14 +9,7 @@ namespace BTB.Data;
 public abstract class RepositoryBase<TRepository>
 {
     #region Fields
-    /// <summary>
-    /// Creates new database context instances for repository operations.
-    /// </summary>
     private readonly IDbContextFactory<AppDbContext> _dbContextFactory;
-
-    /// <summary>
-    /// Writes repository diagnostics and error information.
-    /// </summary>
     private readonly ILogger<TRepository> _logger;
     #endregion
 
@@ -31,25 +24,24 @@ public abstract class RepositoryBase<TRepository>
     /// <summary>
     /// Creates a new <see cref="AppDbContext"/> instance for the current operation.
     /// </summary>
-    protected async Task<AppDbContext> CreateDbContextAsync(CancellationToken cancellationToken = default)
+    protected async Task<AppDbContext> CreateDbContextAsync()
     {
-        return await _dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await _dbContextFactory.CreateDbContextAsync();
     }
 
     /// <summary>
     /// Executes a data operation with standardized exception handling and logging, returning a typed result.
     /// </summary>
     protected async Task<Result<T>> ExecuteAsync<T>(
-        Func<AppDbContext, CancellationToken, Task<Result<T>>> action,
+        Func<AppDbContext, Task<Result<T>>> action,
         string actionDescription,
-        string exceptionMessage,
-        CancellationToken cancellationToken = default)
+        string exceptionMessage)
     {
         try
         {
-            await using AppDbContext db = await CreateDbContextAsync(cancellationToken);
+            await using AppDbContext db = await CreateDbContextAsync();
 
-            return await action(db, cancellationToken);
+            return await action(db);
         }
         catch (OperationCanceledException ex)
         {
@@ -72,16 +64,15 @@ public abstract class RepositoryBase<TRepository>
     /// Executes a data operation with standardized exception handling and logging, returning a non-generic result.
     /// </summary>
     protected async Task<Result> ExecuteAsync(
-        Func<AppDbContext, CancellationToken, Task<Result>> action,
+        Func<AppDbContext, Task<Result>> action,
         string actionDescription,
-        string exceptionMessage,
-        CancellationToken cancellationToken = default)
+        string exceptionMessage)
     {
         try
         {
-            await using AppDbContext db = await CreateDbContextAsync(cancellationToken);
+            await using AppDbContext db = await CreateDbContextAsync();
 
-            return await action(db, cancellationToken);
+            return await action(db);
         }
         catch (OperationCanceledException ex)
         {

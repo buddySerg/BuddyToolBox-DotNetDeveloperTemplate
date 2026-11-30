@@ -4,51 +4,58 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace BTB.Features.Navigation;
 
+/// <summary>
+/// Navigates between registered routes, manages navigation lifecycle callbacks,
+/// and exposes whether the user can return to a previous entry.
+/// </summary>
 public sealed class NavigationService : INavigationService, IDisposable
 {
-    private readonly IServiceProvider _services;
-    private readonly NavigationRegistry _registry;
-    private readonly NavigationState _state;
+    #region Private Fields
+    private readonly IServiceProvider _serviceProvider;
+    private readonly NavigationRegistry _navigationRegistry;
+    private readonly NavigationState _navigationState;
     private readonly SemaphoreSlim _navigationLock = new(1, 1);
+    #endregion
 
-    public bool CanGoBack => _state.CanGoBack;
+    #region Public Properties
+    public bool CanGoBack => _navigationState.CanGoBack;
+    #endregion
 
-    public NavigationService(
-        IServiceProvider services,
-        NavigationRegistry registry,
-        NavigationState state)
+    // Constructor
+    public NavigationService(IServiceProvider serviceProvider, NavigationRegistry navigationRegistry, NavigationState navigationState)
     {
-        _services = services;
-        _registry = registry;
-        _state = state;
+        _serviceProvider = serviceProvider;
+        _navigationRegistry = navigationRegistry;
+        _navigationState = navigationState;
     }
 
-    public async Task NavigateAsync(string route, CancellationToken cancellationToken = default)
+    #region Public Methods
+    public async Task NavigateAsync(string route)
     {
-        await _navigationLock.WaitAsync(cancellationToken);
+        await _navigationLock.WaitAsync();
 
         try
         {
-            RouteContext context = _registry.Resolve(route);
+            RouteContext context = _navigationRegistry.Resolve(route);
 
-            if (_state.Current?.Context == context)
+            if (_navigationState.Current?.Context == context)
             {
                 return;
             }
 
-            if (_state.Current?.ViewModel is INavigationAware current)
+            if (_navigationState.Current?.ViewModel is INavigationAware current)
             {
-                await current.OnNavigatedFromAsync(_state.Current.Context, cancellationToken);
+                await current.OnNavigatedFromAsync(_navigationState.Current.Context);
             }
 
-            object viewModel = _services.GetRequiredService(context.ViewModelType!);
+            object viewModel = _serviceProvider.GetRequiredService(context.ViewModelType!);
 
             if (viewModel is INavigationAware target)
             {
-                await target.OnNavigatedToAsync(context, cancellationToken);
+                await target.OnNavigatedToAsync(context);
             }
 
-            _state.Navigate(new NavigationEntry(context, viewModel));
+            _navigationState.Navigate(new NavigationEntry(context, viewModel));
         }
         finally
         {
@@ -56,35 +63,29 @@ public sealed class NavigationService : INavigationService, IDisposable
         }
     }
 
-    public async Task GoBackAsync(CancellationToken cancellationToken = default)
+    public async Task GoBackAsync()
     {
-        await _navigationLock.WaitAsync(cancellationToken);
+        await _navigationLock.WaitAsync();
 
         try
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            NavigationEntry? current = _navigationState.Current;
 
-            NavigationEntry? current = _state.Current;
-
-            if (current is null || !_state.CanGoBack)
+            if (current is null || !_navigationState.CanGoBack)
             {
                 return;
             }
 
             if (current.ViewModel is INavigationAware currentAware)
             {
-                await currentAware.OnNavigatedFromAsync(current.Context, cancellationToken);
+                await currentAware.OnNavigatedFromAsync(current.Context);
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
-
-            NavigationEntry? previous = _state.GoBack();
-
-            cancellationToken.ThrowIfCancellationRequested();
+            NavigationEntry? previous = _navigationState.GoBack();
 
             if (previous?.ViewModel is INavigationAware previousAware)
             {
-                await previousAware.OnNavigatedToAsync(previous.Context, cancellationToken);
+                await previousAware.OnNavigatedToAsync(previous.Context);
             }
         }
         finally
@@ -97,4 +98,5 @@ public sealed class NavigationService : INavigationService, IDisposable
     {
         _navigationLock.Dispose();
     }
+    #endregion
 }

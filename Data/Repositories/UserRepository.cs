@@ -1,5 +1,4 @@
-﻿using BTB.Core.Security;
-using BTB.Data.Entities;
+﻿using BTB.Data.Entities;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -11,96 +10,109 @@ namespace BTB.Data.Repositories;
 /// </summary>
 public class UserRepository : RepositoryBase<UserRepository>, IUserRepository
 {
-    #region Private Fields
-    private readonly IEncryptionService _encryptionService;
-    #endregion
-
     // Constructor
-    public UserRepository(IEncryptionService encryptionService, IDbContextFactory<AppDbContext> dbContextFactory, ILogger<UserRepository> logger) : base(dbContextFactory, logger)
+    public UserRepository(IDbContextFactory<AppDbContext> dbContextFactory, ILogger<UserRepository> logger) : base(dbContextFactory, logger)
     {
-        _encryptionService = encryptionService;
     }
 
     #region Public Methods
     /// <summary>
     /// Retrieves all users from the database.
     /// </summary>
-    public async Task<Result<List<User>>> GetAllAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<List<User>>> GetAllAsync()
     {
         return await ExecuteAsync(
-            async (db, ct) =>
+            async (db) =>
             {
                 List<User> users = await db.Users
                     .AsNoTracking()
                     .OrderBy(x => x.LastName)
                     .ThenBy(x => x.FirstName)
-                        .ToListAsync(ct);
+                        .ToListAsync();
                 return Result<List<User>>.Success(users);
             },
             $"Loading users.",
-            $"An error occurred while loading the users.",
-            cancellationToken);
+            $"An error occurred while loading the users.");
+
     }
 
     /// <summary>
     /// Retrieves a single user by identifier.
     /// </summary>
-    public async Task<Result<User>> GetByIdAsync(Guid userId, CancellationToken cancellationToken = default)
+    public async Task<Result<User>> GetByIdAsync(Guid userId)
     {
         return await ExecuteAsync(
-            async (db, ct) =>
+            async (db) =>
+                {
+                    User? user = await db.Users
+                        .AsNoTracking()
+                        .FirstOrDefaultAsync(x => x.UserId == userId);
+
+                    if (user is null)
+                    {
+                        return Result<User>.NotFound($"User {userId} was not found.");
+                    }
+                    return Result<User>.Success(user);
+                },
+
+            $"Load user {userId}.",
+            $"An error occurred while loading the user {userId}.");
+    }
+
+    public Task<Result<User>> GetByUserNameAsync(string userName)
+    {
+        return ExecuteAsync(
+            async (db) =>
             {
                 User? user = await db.Users
                     .AsNoTracking()
-                    .FirstOrDefaultAsync(x => x.UserId == userId, ct);
+                    .SingleOrDefaultAsync(x => x.UserName == userName);
 
                 if (user is null)
                 {
-                    return Result<User>.NotFound($"User {userId} was not found.");
+                    return Result<User>.NotFound($"User '{userName}' not found.");
                 }
+
                 return Result<User>.Success(user);
             },
-            $"Load user {userId}.",
-            $"An error occurred while loading the user {userId}.",
-            cancellationToken);
+            $"Loading user {userName}.",
+            $"Failed loading user {userName}.");
     }
 
     /// <summary>
     /// Adds a new user to the database.
     /// </summary>
-    public async Task<Result<User>> AddAsync(User user, CancellationToken cancellationToken = default)
+    public async Task<Result<User>> AddAsync(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
 
         return await ExecuteAsync(
-            async (db, ct) =>
+            async (db) =>
             {
                 db.Users.Add(user);
 
-                await db.SaveChangesAsync(ct);
+                await db.SaveChangesAsync();
 
                 return Result<User>.Success(user);
             },
             $"Creating user {user.UserId}",
-            $"The user {user.UserId} could not be created.",
-            cancellationToken);
+            $"The user {user.UserId} could not be created.");
     }
 
     /// <summary>
     /// Updates an existing user in the database.
     /// </summary>
-    public Task<Result<User>> UpdateAsync(User user, CancellationToken cancellationToken = default)
+    public Task<Result<User>> UpdateAsync(User user)
     {
         ArgumentNullException.ThrowIfNull(user);
 
         return ExecuteAsync(
-            async (db, ct) =>
+            async (db) =>
             {
                 User? existingUser =
                     await db.Users
                         .FirstOrDefaultAsync(
-                            x => x.UserId == user.UserId,
-                            ct);
+                            x => x.UserId == user.UserId);
 
                 if (existingUser is null)
                 {
@@ -111,26 +123,25 @@ public class UserRepository : RepositoryBase<UserRepository>, IUserRepository
                   .CurrentValues
                   .SetValues(user);
 
-                await db.SaveChangesAsync(ct);
+                await db.SaveChangesAsync();
 
                 return Result<User>.Success(existingUser);
             },
             $"Updating user {user.UserId}.",
-            $"The user {user.UserId} could not be updated.",
-            cancellationToken);
+            $"The user {user.UserId} could not be updated.");
     }
 
     /// <summary>
     /// Deletes a user from the database by identifier.
     /// </summary>
-    public Task<Result> DeleteAsync(Guid userId, CancellationToken cancellationToken = default)
+    public Task<Result> DeleteAsync(Guid userId)
     {
         return ExecuteAsync(
-            async (db, ct) =>
+            async (db) =>
             {
                 int affected = await db.Users
                     .Where(x => x.UserId == userId)
-                    .ExecuteDeleteAsync(ct);
+                    .ExecuteDeleteAsync();
 
                 if (affected == 0)
                 {
@@ -140,61 +151,7 @@ public class UserRepository : RepositoryBase<UserRepository>, IUserRepository
                 return Result.Success();
             },
             $"Deleting user {userId}.",
-            $"The user {userId} could not be deleted.",
-            cancellationToken);
-    }
-
-    /// <summary>
-    /// Authenticates a username and password.
-    /// </summary>
-    public Task<Result<User>> LoginAsync(string userName, string password, CancellationToken cancellationToken = default)
-    {
-        return ExecuteAsync(
-            async (db, ct) =>
-            {
-                if (String.IsNullOrWhiteSpace(password) || String.IsNullOrWhiteSpace(userName))
-                {
-                    return Result<User>.Unauthorized("Invalid username or password.");
-                }
-
-                User? user = await db.Users
-                    .AsNoTracking()
-                    .SingleOrDefaultAsync(x => x.UserName == userName && x.IsActive, ct);
-
-                if (user is null)
-                {
-                    return Result<User>.Unauthorized("Invalid username or password.");
-                }
-
-                string userPassword = _encryptionService.Decrypt(user.UserPassword);
-
-                if (password != userPassword)
-                {
-                    return Result<User>.Unauthorized("Invalid username or password.");
-                }
-
-                return Result<User>.Success(user);
-            },
-            $"Login attempt for {userName}.",
-            $"An error occurred during login for {userName}.",
-            cancellationToken);
-    }
-    public Task<Result<bool>> IsAuthenticationRequiredAsync(CancellationToken cancellationToken = default)
-    {
-        return ExecuteAsync(
-            async (db, ct) =>
-            {
-                bool required = await db.Users
-                    .AsNoTracking()
-                    .AnyAsync(
-                        user => user.IsActive && !string.IsNullOrWhiteSpace(user.UserPassword),
-                        ct);
-
-                return Result<bool>.Success(required);
-            },
-            "Checking if authentication is required.",
-            "Failed to determine whether authentication is required.",
-            cancellationToken);
+            $"The user {userId} could not be deleted.");
     }
     #endregion
 }

@@ -106,7 +106,6 @@
 
             <ui:Button
                 Margin="10,0,0,0"
-                Appearance="Danger"
                 Command="{Binding DeleteCommand}"
                 Content="{Binding Translate[Features.Users.DeleteUser]}"
                 Icon="{ui:SymbolIcon Symbol=Delete20}" />

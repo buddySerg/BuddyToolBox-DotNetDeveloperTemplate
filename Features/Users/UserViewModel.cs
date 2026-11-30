@@ -17,7 +17,7 @@ public partial class UserViewModel : LocalizedViewModelBase
     private readonly EventHandler _cultureChangedHandler;
     #endregion
 
-    #region Observable Properties
+    #region Public Properties
     [ObservableProperty]
     private bool isSelected;
 
@@ -76,7 +76,7 @@ public partial class UserViewModel : LocalizedViewModelBase
     public string GenderDisplay => Gender is null ? string.Empty : Translate[$"Common.Gender.{Gender}"];
     public string RoleDisplay => Translate[$"Features.Users.Role.{Role}"];
 
-    public string AddressDisplay => $"{street}\n{zipCode} {city}".Trim();
+    public string AddressDisplay => $"{Street}\n{ZipCode} {City}".Trim();
 
     // Constructor
     public UserViewModel(User user, ILocalizationService localization) : base(localization)

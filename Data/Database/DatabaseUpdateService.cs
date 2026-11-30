@@ -14,34 +14,33 @@ public sealed class DatabaseUpdateService
     private readonly ILogger<DatabaseUpdateService> _logger;
     #endregion
 
-    #region Constructor
+    // Constructor
     public DatabaseUpdateService(IDbContextFactory<AppDbContext> factory, ILogger<DatabaseUpdateService> logger)
     {
         _factory = factory;
         _logger = logger;
     }
-    #endregion
 
     #region Public Methods
     /// <summary>
     /// Ensures the version table exists and applies the current update if it has not been applied yet.
     /// </summary>
-    public async Task UpdateAsync(CancellationToken cancellationToken = default)
+    public async Task UpdateAsync()
     {
-        await using AppDbContext db = await _factory.CreateDbContextAsync(cancellationToken);
+        await using AppDbContext db = await _factory.CreateDbContextAsync();
 
-        await CreateVersionTableAsync(db, cancellationToken);
+        await CreateVersionTableAsync(db);
 
         bool applied = await db.Database.SqlQuery<int>(
             $"SELECT Version AS Value FROM dbo.DatabaseVersions WHERE Version = {DatabaseUpdate.Version}")
-            .AnyAsync(cancellationToken);
+            .AnyAsync();
 
         if (applied)
         {
             return;
         }
 
-        await ApplyUpdateAsync(db, cancellationToken);
+        await ApplyUpdateAsync(db);
 
     }
     #endregion
@@ -50,28 +49,27 @@ public sealed class DatabaseUpdateService
     /// <summary>
     /// Executes the configured database update and persists the applied version in a single transaction.
     /// </summary>
-    private async Task ApplyUpdateAsync(AppDbContext db, CancellationToken cancellationToken)
+    private async Task ApplyUpdateAsync(AppDbContext db)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync();
 
         try
         {
             _logger.LogInformation("Applying database update {Version}: {Description}", DatabaseUpdate.Version, DatabaseUpdate.Description);
 
-            await db.Database.ExecuteSqlRawAsync(DatabaseUpdate.Sql, cancellationToken);
+            await db.Database.ExecuteSqlRawAsync(DatabaseUpdate.Sql);
 
             await db.Database.ExecuteSqlAsync(
-                $"INSERT INTO dbo.DatabaseVersions (Version, Description) VALUES ({DatabaseUpdate.Version}, {DatabaseUpdate.Description}) ",
-                cancellationToken
+                $"INSERT INTO dbo.DatabaseVersions (Version, Description) VALUES ({DatabaseUpdate.Version}, {DatabaseUpdate.Description}) "
             );
 
-            await transaction.CommitAsync(cancellationToken);
+            await transaction.CommitAsync();
 
             _logger.LogInformation("Successfully applied database update {Version}: {Description}", DatabaseUpdate.Version, DatabaseUpdate.Description);
         }
         catch
         {
-            await transaction.RollbackAsync(cancellationToken);
+            await transaction.RollbackAsync();
             _logger.LogError("Database update {Version} failed: {Description}", DatabaseUpdate.Version, DatabaseUpdate.Description);
             throw;
         }
@@ -80,7 +78,7 @@ public sealed class DatabaseUpdateService
     /// <summary>
     /// Creates the database version tracking table when it does not already exist.
     /// </summary>
-    private static async Task CreateVersionTableAsync(AppDbContext db, CancellationToken cancellationToken)
+    private static async Task CreateVersionTableAsync(AppDbContext db)
     {
         const string sql =
         @"
@@ -97,7 +95,7 @@ public sealed class DatabaseUpdateService
             END;
             ";
 
-        await db.Database.ExecuteSqlRawAsync(sql, cancellationToken);
+        await db.Database.ExecuteSqlRawAsync(sql);
     }
     #endregion
 }

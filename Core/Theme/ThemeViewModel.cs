@@ -1,4 +1,5 @@
-﻿using BTB.Core.Settings;
+﻿using BTB.Core.Enums;
+using BTB.Core.Settings;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -17,12 +18,12 @@ public partial class ThemeViewModel : ObservableObject
     #region Public Properties
 
     /// <summary>
-    /// Gets the themes available for selection.
+    /// Themes available for selection.
     /// </summary>
     public IReadOnlyList<AppTheme> Themes { get; } = Enum.GetValues<AppTheme>();
 
     /// <summary>
-    /// Gets or sets the currently selected application theme.
+    /// Currently selected application theme.
     /// </summary>
     [ObservableProperty]
     private AppTheme _selectedTheme;

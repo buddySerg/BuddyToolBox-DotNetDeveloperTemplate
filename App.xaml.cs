@@ -6,15 +6,15 @@ using BTB.Core;
 using BTB.Core.Base;
 using BTB.Core.Dialogs;
 using BTB.Core.Enums;
+using BTB.Core.Helpers;
 using BTB.Core.Localization;
 using BTB.Core.Navigation;
 using BTB.Core.Repositories;
-using BTB.Core.Security;
+using BTB.Core.Services;
 using BTB.Core.Settings;
 using BTB.Core.Theme;
 using BTB.Data;
 using BTB.Data.Database;
-using BTB.Data.Repositories;
 using BTB.Features;
 using BTB.Features.Navigation;
 using BTB.Features.SplashScreen;
@@ -32,7 +32,7 @@ namespace BTB;
 
 public partial class App : Application
 {
-    #region Private fields
+    #region Private Fields
     /// <summary>
     /// The application host, if initialized.
     /// </summary>
@@ -146,6 +146,10 @@ public partial class App : Application
         // Dialogs
         services.AddSingleton<IDialogService, DialogService>();
 
+        // Services
+        services.AddTransient<IUserService, UserService>();
+        services.AddTransient<IAuthenticationService, AuthenticationService>();
+
         // Navigation
         services.AddNavigation();
 
@@ -206,8 +210,8 @@ public partial class App : Application
 
         // Set IsAuthenticationRequired of Application State 
         ApplicationState applicationState = _host.Services.GetRequiredService<ApplicationState>();
-        IUserRepository userRepository = _host.Services.GetRequiredService<IUserRepository>();
-        applicationState.IsAuthenticationRequired = applicationState.Build.AuthenticationEnabled && (await userRepository.IsAuthenticationRequiredAsync()).Value;
+        IUserService userService = _host.Services.GetRequiredService<IUserService>();
+        applicationState.IsAuthenticationRequired = applicationState.Build.AuthenticationEnabled && (await userService.IsLoginRequiredAsync()).Value;
 
         // Settings 
         await splashViewModel.UpdateStatusAsync(StartupStep.LoadingSettings, 15);
@@ -252,6 +256,9 @@ public partial class App : Application
 
         await Task.Delay(SplashScreenDelay);
         splash?.Close();
+
+        IAuthenticationService authenticationService = _host.Services.GetRequiredService<IAuthenticationService>();
+        await authenticationService.ShowLoginAsync();
     }
 
     #endregion

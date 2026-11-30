@@ -1,9 +1,9 @@
 ﻿using BTB.Core.Base;
 using BTB.Core.Enums;
 using BTB.Core.Localization;
+using BTB.Core.Services;
 using BTB.Data;
 using BTB.Data.Entities;
-using BTB.Data.Repositories;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -11,12 +11,15 @@ using Microsoft.Extensions.Logging;
 
 namespace BTB.Features.Users;
 
+/// <summary>
+/// Coordinates user login, exposes login-related state to the UI, and updates the application state after successful authentication.
+/// </summary>
 public partial class UserLoginViewModel : LocalizedViewModelBase
 {
 
     #region private Fields
     private readonly ILogger<UserLoginViewModel> _logger;
-    private readonly IUserRepository _userRepository;
+    private readonly IUserService _userService;
     private readonly ApplicationState _applicationState;
     #endregion
 
@@ -25,15 +28,14 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
     private string _userName;
     [ObservableProperty]
     private string _userPassword = string.Empty;
-
     [ObservableProperty]
     private string _loginMessage = string.Empty;
     #endregion
 
     // Constructor
-    public UserLoginViewModel(ILocalizationService localization, IUserRepository userRepository, ILogger<UserLoginViewModel> logger, ApplicationState applicationState) : base(localization)
+    public UserLoginViewModel(ILocalizationService localization, IUserService userService, ILogger<UserLoginViewModel> logger, ApplicationState applicationState) : base(localization)
     {
-        _userRepository = userRepository;
+        _userService = userService;
         _logger = logger;
         _applicationState = applicationState;
     }
@@ -46,7 +48,7 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
     {
         LoginMessage = string.Empty;
 
-        Result<User> loginResult = await _userRepository.LoginAsync(UserName, UserPassword);
+        Result<User> loginResult = await _userService.LoginAsync(UserName, UserPassword);
 
         if (loginResult.Status == ResultStatus.Unauthorized)
         {
@@ -67,17 +69,4 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
         }
     }
     #endregion
-
-    #region Events
-    #endregion
-
-    #region Event Subscription
-    #endregion
-
-    #region Commands
-    #endregion
-
-    #region Private Methods
-    #endregion
-
 }

@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-using BTB.Core.Theme;
+using BTB.Core.Enums;
 
 namespace BTB.Core.Settings;
 

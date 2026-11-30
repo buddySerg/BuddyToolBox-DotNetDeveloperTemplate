@@ -3,7 +3,7 @@
 namespace BTB.Core.Settings;
 
 /// <summary>
-/// Provides thread-safe loading and persistence of user settings.
+/// Provides loading and persistence of user settings.
 /// </summary>
 public sealed class UserSettingsService : IUserSettingsService
 {
@@ -22,7 +22,7 @@ public sealed class UserSettingsService : IUserSettingsService
 
     #region Public Properties
     /// <summary>
-    /// Gets the currently loaded user settings.
+    /// Currently loaded user settings.
     /// </summary>
     public UserSettings CurrentSettings { get; private set; } = new();
     #endregion
@@ -36,17 +36,17 @@ public sealed class UserSettingsService : IUserSettingsService
         _repository = repository;
     }
 
-    #region public Methods
+    #region Public Methods
     /// <summary>
     /// Loads the user settings from the configured repository.
     /// </summary>
-    public async Task LoadAsync(CancellationToken cancellationToken = default)
+    public async Task LoadAsync()
     {
-        await _lock.WaitAsync(cancellationToken);
+        await _lock.WaitAsync();
 
         try
         {
-            CurrentSettings = await _repository.LoadAsync(cancellationToken);
+            CurrentSettings = await _repository.LoadAsync();
         }
         finally
         {
@@ -57,17 +57,17 @@ public sealed class UserSettingsService : IUserSettingsService
     /// <summary>
     /// Applies an update to the current user settings and persists the changes.
     /// </summary>
-    public async Task UpdateAsync(Action<UserSettings> update, CancellationToken cancellationToken = default)
+    public async Task UpdateAsync(Action<UserSettings> update)
     {
         ArgumentNullException.ThrowIfNull(update);
 
-        await _lock.WaitAsync(cancellationToken);
+        await _lock.WaitAsync();
 
         try
         {
             update(CurrentSettings);
 
-            await _repository.SaveAsync(CurrentSettings, cancellationToken);
+            await _repository.SaveAsync(CurrentSettings);
         }
         finally
         {

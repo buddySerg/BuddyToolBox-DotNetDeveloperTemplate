@@ -14,15 +14,12 @@
         /// <summary>
         /// Asynchronously loads the JSON data from the file.
         /// </summary>
-        /// <remarks>
-        /// Returns a new instance of <typeparamref name="T"/> when the file does not exist.
-        /// </remarks>
-        Task<T> LoadAsync(CancellationToken cancellationToken = default);
+        Task<T> LoadAsync();
 
         /// <summary>
-        /// Asynchronously saves the specified JSON data to the file.
+        /// Asynchronously saves the JSON data to the file.
         /// </summary>
-        Task SaveAsync(T model, CancellationToken cancellationToken = default);
+        Task SaveAsync(T model);
 
         /// <summary>
         /// Deletes the JSON file if it exists.

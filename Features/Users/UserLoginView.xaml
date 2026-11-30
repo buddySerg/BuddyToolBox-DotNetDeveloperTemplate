@@ -46,7 +46,7 @@
             Grid.Row="1"
             Grid.Column="2"
             Width="315"
-            Password="{Binding UserPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+            Password="{Binding UserPassword, Mode=OneWayToSource, UpdateSourceTrigger=PropertyChanged}"
             Style="{StaticResource Form.TextBoxStyle}" />
 
         <TextBlock

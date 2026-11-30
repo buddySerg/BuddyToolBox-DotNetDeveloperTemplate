@@ -1,9 +1,11 @@
-﻿namespace BTB.Core.Theme;
+﻿using BTB.Core.Enums;
+
+namespace BTB.Core.Theme;
 
 public interface IThemeService
 {
     /// <summary>
-    /// Gets the current theme of the application.
+    /// Current theme of the application.
     /// </summary>
     AppTheme CurrentTheme { get; }
 

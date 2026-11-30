@@ -6,7 +6,7 @@ using BTB.Core.Enums;
 using BTB.Core.Helpers;
 using BTB.Core.Localization;
 using BTB.Core.Navigation;
-using BTB.Core.Security;
+using BTB.Core.Services;
 using BTB.Data;
 using BTB.Data.Entities;
 using BTB.Data.Repositories;
@@ -18,23 +18,19 @@ using Microsoft.Extensions.Logging;
 
 namespace BTB.Features.Users;
 
-/// <summary>
-/// Provides create and edit behavior for a single user.
-/// </summary>
 public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAware
 {
     #region Private Fields
-    private readonly IUserRepository _repository;
     private readonly INavigationService _navigationService;
     private readonly ILogger<UserEditViewModel> _logger;
     private readonly IDialogService _dialogService;
-    private readonly IEncryptionService _encryptionService;
+    private readonly IUserService _userService;
     private readonly ApplicationState _applicationState;
     private User? _snapshot;
     private bool CanSave => IsDirty;
     #endregion
 
-    #region Observable Properties
+    #region Public Properties
     [ObservableProperty]
     private UserViewModel? user;
 
@@ -47,11 +43,7 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
 
     [ObservableProperty]
     private Guid? userId;
-    #endregion
 
-    /// <summary>
-    /// Gets the localized title for the current editor mode.
-    /// </summary>
     public string Title => IsEditMode ? Translate["Features.Users.EditUser"] : Translate["Features.Users.AddUser"];
 
     /// <summary>
@@ -65,31 +57,30 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
     public IEnumerable<KeyValuePair<Gender, string>> Genders => EnumHelper.GetLocalizedItems<Gender>(Translate, "Common.Gender");
 
     public bool ShowAuthenticationData => _applicationState.Build.AuthenticationEnabled;
+    #endregion
 
-    #region Constructor
+    // Constructor
     public UserEditViewModel(
-        IEncryptionService encryptionService,
         ILocalizationService localization,
         IUserRepository repository,
         INavigationService navigationService,
         ILogger<UserEditViewModel> logger,
         IDialogService dialogService,
+        IUserService userService,
         ApplicationState applicationState) : base(localization)
     {
-        _repository = repository;
+        _userService = userService;
         _navigationService = navigationService;
         _logger = logger;
         _dialogService = dialogService;
-        _encryptionService = encryptionService;
         _applicationState = applicationState;
     }
-    #endregion
 
     #region Navigation
     /// <summary>
     /// Loads editor state when navigation enters this view model.
     /// </summary>
-    public async Task OnNavigatedToAsync(RouteContext context, CancellationToken cancellationToken = default)
+    public async Task OnNavigatedToAsync(RouteContext context)
     {
         IsEditMode = false;
         UserId = null;
@@ -114,7 +105,7 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
             UserId = outUserId;
             IsEditMode = true;
 
-            Result<User> result = await _repository.GetByIdAsync((Guid)UserId, cancellationToken);
+            Result<User> result = await _userService.GetByIdAsync((Guid)UserId);
 
             if (!result.IsSuccess || !result.TryGetValue(out User? loadedUser) || loadedUser is null)
             {
@@ -139,7 +130,7 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
     /// <summary>
     /// Cleans up subscriptions when navigation leaves this view model.
     /// </summary>
-    public Task OnNavigatedFromAsync(RouteContext context, CancellationToken cancellationToken = default)
+    public Task OnNavigatedFromAsync(RouteContext context)
     {
         UnsubscribeFromUser();
         return Task.CompletedTask;
@@ -181,7 +172,6 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
     {
         if (User is null)
         {
-            _logger.LogWarning("Save requested, but no user is available.");
             return;
         }
 
@@ -193,19 +183,17 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
         {
             Result<User> result;
 
-            if (!string.IsNullOrWhiteSpace(userVM.NewPassword))
-            {
-                userEntity.UserPassword = _encryptionService.Encrypt(userVM.NewPassword);
-            }
-
             if (IsEditMode)
             {
-                result = await _repository.UpdateAsync(userEntity);
+                result = await _userService.UpdateAsync(
+                    userEntity,
+                    userVM.NewPassword);
             }
             else
             {
-                userEntity.UserId = Guid.NewGuid();
-                result = await _repository.AddAsync(userEntity);
+                result = await _userService.CreateAsync(
+                    userEntity,
+                    userVM.NewPassword);
             }
 
             if (!result.IsSuccess || !result.TryGetValue(out User? savedUser) || savedUser is null)
@@ -271,9 +259,6 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
         User.PropertyChanged += OnUserPropertyChanged;
     }
 
-    /// <summary>
-    /// Removes property change notifications of the editable user model.
-    /// </summary>
     private void UnsubscribeFromUser()
     {
         if (User is null)

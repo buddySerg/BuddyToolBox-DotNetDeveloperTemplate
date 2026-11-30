@@ -1,17 +1,17 @@
 namespace BTB.Core.Navigation;
 
 /// <summary>
-/// Defines lifecycle callbacks that are invoked during navigation between pages.
+/// Defines lifecycle callbacks that are invoked during navigation.
 /// </summary>
 public interface INavigationAware
 {
     /// <summary>
     /// Invoked when navigation enters the current page.
     /// </summary>
-    Task OnNavigatedToAsync(RouteContext context, CancellationToken cancellationToken = default);
+    Task OnNavigatedToAsync(RouteContext context);
 
     /// <summary>
     /// Invoked when navigation leaves the current page.
     /// </summary>
-    Task OnNavigatedFromAsync(RouteContext context, CancellationToken cancellationToken = default);
+    Task OnNavigatedFromAsync(RouteContext context);
 }

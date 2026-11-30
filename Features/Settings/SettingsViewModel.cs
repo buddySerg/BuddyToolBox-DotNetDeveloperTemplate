@@ -6,7 +6,6 @@ using BTB.Core.Helpers;
 using BTB.Core.Localization;
 using BTB.Core.Navigation;
 using BTB.Core.Repositories;
-using BTB.Core.Security;
 using BTB.Core.Settings;
 using BTB.Data.Database;
 
@@ -60,7 +59,7 @@ namespace BTB.Features.Settings
         private bool _isBusy;
         #endregion
 
-        #region Constructor
+        // Constructor
         public SettingsViewModel(
             IOptions<ApplicationSettings> settings,
             ILocalizationService localization,
@@ -80,13 +79,12 @@ namespace BTB.Features.Settings
 
             SubscribeSettings(Settings);
         }
-        #endregion
 
         #region Public Methods
         /// <summary>
         /// Loads the latest persisted settings when navigation enters this view.
         /// </summary>
-        public async Task OnNavigatedToAsync(RouteContext context, CancellationToken cancellationToken = default)
+        public async Task OnNavigatedToAsync(RouteContext context)
         {
             await LoadSettingsAsync();
         }
@@ -94,7 +92,7 @@ namespace BTB.Features.Settings
         /// <summary>
         /// Releases change notifications when navigation leaves this view.
         /// </summary>
-        public Task OnNavigatedFromAsync(RouteContext context, CancellationToken cancellationToken = default)
+        public Task OnNavigatedFromAsync(RouteContext context)
         {
             UnsubscribeSettings(Settings);
             return Task.CompletedTask;
