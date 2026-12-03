@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Before building and running the application, make sure the following software is installed::
+Before building and running the application, ensure the following software is installed:
 - **.NET SDK 8.0 or later**
 - **Visual Studio 2022 or later**
 - **SQL Server** (if required by the application)
@@ -14,26 +14,28 @@ Follow these steps to build and configure the application.
 Clone the repository to your local machine.
 
 ### 2. Open the solution
-Open the solution file (.sln) in Visual Studio.
+Open the solution file (*.sln) in Visual Studio.
 
 ### 3. Restore NuGet packages.
 Restore all required NuGet packages before building the application.
 
 You can do this through Visual Studio or by running:
-```cs
+```bash
 dotnet restore
 ```
 
 ### 4. Configure Authentication
-Configure the authentication settings in the corresponding .csproj file according to your requirements.
-```CS
+Configure the authentication settings in the corresponding ```*.csproj``` file according to your requirements.
+```xml
 <!-- Features -->
 <EnableAuthentication>true</EnableAuthentication>
 ```
-Set EnableAuthentication to true to enable authentication or false to disable it.
+Set EnableAuthentication to:
+- true to enable authentication
+- false to disable authentication
 
 ### 5. Configure the SQL Database
-Update the SQL database settings in appsettings.json according to your environment.
+Update the SQL database settings in ```appsettings.json``` according to your environment.
 ```json
 "Sql": {
     "Server": "localhost\\SQLEXPRESS",
@@ -49,7 +51,7 @@ Update the SQL database settings in appsettings.json according to your environme
 
 The application uses **Serilog** for structured logging.
    
-Update the Serilog configuration in appsettings.json according to your requirements.
+Update the Serilog configuration in ```appsettings.json``` according to your requirements.
 
 ```json
   "Serilog": {
@@ -79,7 +81,39 @@ Update the Serilog configuration in appsettings.json according to your requireme
     ]
   }
 ```
-### 6. Build and run the application.
+
+### 7. Customize the Application
+Replace the default logo with your own logo. You can replace the logo file in ```\Resources\Images\```. 
+The logo display can be customized in MainWindow.xaml.
+```xaml
+<Image
+    Height="50"
+    Margin="5,5,0,0"
+    HorizontalAlignment="Left"
+    Source="/Resources/Images/Logo.png" />
+```
+The following project properties can be customized in `*.csproj` file.
+```XML
+<!-- Product Information -->
+<Company>BuddyToolBox</Company>
+<Product>.NET Developer Template</Product>
+<Copyright>© 2026 BuddyToolBox. All rights reserved.</Copyright>
+<Version>1.0.2</Version>
+```
+
+The following localization properties can be customized in `\Resources\Languages`.
+```text
+App.Description: Modern feature-based MVVM application template with navigation, localization, user management, and configuration management.
+App.Name: .NET Developer Template
+App.Quote: Good software starts with a solid foundation.
+```
+
+### 8. Build and run the application.
+Build and run the application using Visual Studio or the .NET CLI:
+```bash
+dotnet build
+dotnet run
+```
 
 ## Final Notes
 

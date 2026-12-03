@@ -29,9 +29,10 @@ namespace BTB.Core
         public NavigationViewModel NavigationViewModel { get; }
         public bool IsLoggedIn => ApplicationState.IsLoggedIn;
         public string UserNameDisplay => ApplicationState.CurrentUser?.FullName ?? "Guest";
-        public bool ShowUserName => ApplicationState.Build.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && ApplicationState.IsLoggedIn;
-        public bool ShowLoginButton => ApplicationState.Build.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && !ApplicationState.IsLoggedIn;
-        public bool ShowLogoutButton => ApplicationState.Build.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && ApplicationState.IsLoggedIn;
+        public bool ShowUserName => ApplicationBuildInfo.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && ApplicationState.IsLoggedIn;
+        public bool ShowLoginButton => ApplicationBuildInfo.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && !ApplicationState.IsLoggedIn;
+        public bool ShowLogoutButton => ApplicationBuildInfo.AuthenticationEnabled && ApplicationState.IsAuthenticationRequired && ApplicationState.IsLoggedIn;
+        public static string ApplicationVersion => ApplicationBuildInfo.Version;
         #endregion
 
         // Constructor

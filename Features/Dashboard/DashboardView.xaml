@@ -118,7 +118,7 @@
                             Grid.Row="0"
                             Grid.Column="1"
                             Style="{StaticResource Style.Value}"
-                            Text="{Binding ApplicationState.Build.ApplicationVersion}" />
+                            Text="{Binding ApplicationVersion}" />
                     </Grid>
                 </StackPanel>
             </ui:Card>

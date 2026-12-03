@@ -14,20 +14,17 @@ public class AuthenticationService : LocalizedViewModelBase, IAuthenticationServ
     private readonly IUserService _userService;
     private readonly IDialogService _dialogService;
     private readonly UserLoginViewModel _userLoginViewModel;
-    private readonly ApplicationState _applicationState;
     #endregion
 
     // Constructor
     public AuthenticationService(
         IUserService userService,
-        ApplicationState applicationState,
         IDialogService dialogService,
         UserLoginViewModel userLoginViewModel, ILocalizationService localization) : base(localization)
     {
 
         _userService = userService;
         _dialogService = dialogService;
-        _applicationState = applicationState;
         _userLoginViewModel = userLoginViewModel;
     }
 
@@ -37,9 +34,11 @@ public class AuthenticationService : LocalizedViewModelBase, IAuthenticationServ
     /// </summary>
     public async Task<bool> IsAuthenticationRequiredAsync()
     {
-        if (!_applicationState.Build.AuthenticationEnabled)
+        if (!ApplicationBuildInfo.AuthenticationEnabled)
         {
+#pragma warning disable CS0162 // Unerreichbarer Code wurde entdeckt.
             return false;
+#pragma warning restore CS0162 // Unerreichbarer Code wurde entdeckt.
         }
 
         return (await _userService.IsLoginRequiredAsync()).Value;

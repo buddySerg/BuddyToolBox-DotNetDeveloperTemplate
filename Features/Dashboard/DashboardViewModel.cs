@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 
+using BTB.Core;
 using BTB.Core.Base;
 using BTB.Core.Enums;
 using BTB.Core.Localization;
@@ -36,13 +37,15 @@ public partial class DashboardViewModel : LocalizedViewModelBase
     [ObservableProperty]
     private int guestUsersCount;
 
-    public bool ShowUsers => !ApplicationState.Build.AuthenticationEnabled
+    public bool ShowUsers => !ApplicationBuildInfo.AuthenticationEnabled
         || !ApplicationState.IsAuthenticationRequired
         || ApplicationState.IsLoggedIn;
 
-    public bool ShowUsersRolle => ApplicationState.Build.AuthenticationEnabled
+    public bool ShowUsersRolle => ApplicationBuildInfo.AuthenticationEnabled
         && ApplicationState.IsAuthenticationRequired
         && ApplicationState.IsAdmin;
+
+    public static string ApplicationVersion => ApplicationBuildInfo.Version;
     #endregion
 
     // Constructor
@@ -69,11 +72,11 @@ public partial class DashboardViewModel : LocalizedViewModelBase
     {
         List<User>? users = (await _userRepository.GetAllAsync()).Value;
 
-        TotalUsers = users.Count;
-        ActiveUsersCount = users.Count(x => x.IsActive);
-        AdminUsersCount = users.Count(x => x.Role == UserRole.Admin);
-        RegularUsersCount = users.Count(x => x.Role == UserRole.User);
-        GuestUsersCount = users.Count(x => x.Role == UserRole.Guest);
+        TotalUsers = users?.Count ?? 0;
+        ActiveUsersCount = users?.Count(x => x.IsActive) ?? 0;
+        AdminUsersCount = users?.Count(x => x.Role == UserRole.Admin) ?? 0;
+        RegularUsersCount = users?.Count(x => x.Role == UserRole.User) ?? 0;
+        GuestUsersCount = users?.Count(x => x.Role == UserRole.Guest) ?? 0;
     }
     #endregion
 }

@@ -211,7 +211,7 @@ public partial class App : Application
         // Set IsAuthenticationRequired of Application State 
         ApplicationState applicationState = _host.Services.GetRequiredService<ApplicationState>();
         IUserService userService = _host.Services.GetRequiredService<IUserService>();
-        applicationState.IsAuthenticationRequired = applicationState.Build.AuthenticationEnabled && (await userService.IsLoginRequiredAsync()).Value;
+        applicationState.IsAuthenticationRequired = ApplicationBuildInfo.AuthenticationEnabled && (await userService.IsLoginRequiredAsync()).Value;
 
         // Settings 
         await splashViewModel.UpdateStatusAsync(StartupStep.LoadingSettings, 15);

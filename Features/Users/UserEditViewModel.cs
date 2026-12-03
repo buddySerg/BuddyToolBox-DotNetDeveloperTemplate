@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 
+using BTB.Core;
 using BTB.Core.Base;
 using BTB.Core.Dialogs;
 using BTB.Core.Enums;
@@ -9,7 +10,6 @@ using BTB.Core.Navigation;
 using BTB.Core.Services;
 using BTB.Data;
 using BTB.Data.Entities;
-using BTB.Data.Repositories;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -25,7 +25,6 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
     private readonly ILogger<UserEditViewModel> _logger;
     private readonly IDialogService _dialogService;
     private readonly IUserService _userService;
-    private readonly ApplicationState _applicationState;
     private User? _snapshot;
     private bool CanSave => IsDirty;
     #endregion
@@ -56,24 +55,21 @@ public partial class UserEditViewModel : LocalizedViewModelBase, INavigationAwar
     /// </summary>
     public IEnumerable<KeyValuePair<Gender, string>> Genders => EnumHelper.GetLocalizedItems<Gender>(Translate, "Common.Gender");
 
-    public bool ShowAuthenticationData => _applicationState.Build.AuthenticationEnabled;
+    public static bool ShowAuthenticationData => ApplicationBuildInfo.AuthenticationEnabled;
     #endregion
 
     // Constructor
     public UserEditViewModel(
         ILocalizationService localization,
-        IUserRepository repository,
         INavigationService navigationService,
         ILogger<UserEditViewModel> logger,
         IDialogService dialogService,
-        IUserService userService,
-        ApplicationState applicationState) : base(localization)
+        IUserService userService) : base(localization)
     {
         _userService = userService;
         _navigationService = navigationService;
         _logger = logger;
         _dialogService = dialogService;
-        _applicationState = applicationState;
     }
 
     #region Navigation

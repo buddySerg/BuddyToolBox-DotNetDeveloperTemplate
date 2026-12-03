@@ -54,7 +54,7 @@
                         <TextBlock
                             FontSize="10"
                             Foreground="{DynamicResource Brush.TopBar.Text}"
-                            Text="{Binding ApplicationState.Build.ApplicationVersion}" />
+                            Text="{Binding ApplicationVersion}" />
                     </Border>
 
                     <Rectangle
@@ -79,7 +79,7 @@
                     <TextBlock
                         Margin="10,0,0,0"
                         FontWeight="Medium"
-                        Text="{Binding ApplicationState.Build.ApplicationVersion, StringFormat=( {0} )}" />
+                        Text="{Binding ApplicationVersion, StringFormat=( {0} )}" />
                 </StackPanel>
 
                 <TextBlock

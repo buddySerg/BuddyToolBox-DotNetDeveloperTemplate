@@ -1,117 +1,162 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+  
+  	<!-- Application -->
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
-	
-	<Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	  <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+	  <LangVersion>latest</LangVersion>	
 	
-	<Company>BuddyToolBox</Company>	
-	<Name>.NET Developer Template</Name>	
-	<Product>.NET Developer Template</Product>
-	
-	<Description>Modern feature-based MVVM application template with navigation, localization, dependency injection, and configuration management.</Description>
-	<Copyright>© 2026 BuddyToolBox. All rights reserved.</Copyright>
-	
-    <AssemblyVersion>1.0.2</AssemblyVersion>
-    <FileVersion>1.0.2</FileVersion>
-    <Version>1.0.2</Version>	
-	
-	<!-- Standard Build-Konfigurationen -->
-    <Configurations>
-		Debug;
-		Release
-	</Configurations>
+    <!-- Build -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>	
+
+    <!-- Repository -->
+    <RepositoryUrl>https://github.com/buddySerg/BuddyToolBox-DotNetDeveloperTemplate</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+
+    <!-- CI -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">
+      true
+    </ContinuousIntegrationBuild>
+
+    <!-- Product Information -->
+    <Company>BuddyToolBox</Company>
+    <Product>.NET Developer Template</Product>
+	  <Copyright>© 2026 BuddyToolBox. All rights reserved.</Copyright>
+    <Version>1.0.2</Version>
 
     <!-- Features -->
     <EnableAuthentication>true</EnableAuthentication>
+	
+    <!-- API -->
+    <ApiUrl>http://www.buddytoolbox.de/api/</ApiUrl>
 
   </PropertyGroup>
   
   <!-- ========================================================= -->
-  <!-- Features                                                  -->
+  <!-- Authentication Compiler Symbol                            -->
   <!-- ========================================================= -->
-  <!-- Enable AUTHENTICATION compiler constant when authentication support is included -->
   <PropertyGroup Condition="'$(EnableAuthentication)' == 'true'">
-	<DefineConstants>$(DefineConstants);AUTHENTICATION</DefineConstants>
+    <DefineConstants>$(DefineConstants);AUTHENTICATION</DefineConstants>
   </PropertyGroup>
   
+  <!-- ========================================================= -->
+  <!-- Generated Build Information                               -->
+  <!-- ========================================================= -->
   <ItemGroup>
-    <Compile Remove="logs\**" />
-    <EmbeddedResource Remove="logs\**" />
-    <None Remove="logs\**" />
-    <Page Remove="logs\**" />
-  </ItemGroup>
-  
-  <ItemGroup>
-    <None Remove="Resources\Images\Logo.png" />
+    <BuildInfoLines Include="namespace BTB.Core%3B" />
+    <BuildInfoLines Include="public static partial class ApplicationBuildInfo" />
+    <BuildInfoLines Include="{" />
+
+    <BuildInfoLines Include="    public const string Company = &quot;$(Company)&quot;%3B" />
+    <BuildInfoLines Include="    public const string Product = &quot;$(Product)&quot;%3B" />
+    <BuildInfoLines Include="    public const string Description = &quot;$(Description)&quot;%3B" />
+    <BuildInfoLines Include="    public const string Copyright = &quot;$(Copyright)&quot;%3B" />
+    
+    <BuildInfoLines Include="    public const string ApiUrl = @&quot;$(ApiUrl)&quot;%3B" />
+    <BuildInfoLines Include="    public const string Version = &quot;$(Version)&quot;%3B" />
+    <BuildInfoLines Include="    public const bool AuthenticationEnabled = $(EnableAuthentication)%3B" />
+    
+    <BuildInfoLines Include="   }" />
   </ItemGroup>
 
+  <Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile">
+    <WriteLinesToFile
+      File="$(IntermediateOutputPath)ApplicationBuildInfo.g.cs"
+      Lines="@(BuildInfoLines)"
+      Overwrite="true" />
+  </Target>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" />
+    <Compile Include="$(IntermediateOutputPath)ApplicationBuildInfo.g.cs" />
+  </ItemGroup>
+
+  <!-- ========================================================= -->
+  <!-- NuGet Packages                                            -->
+  <!-- ========================================================= -->
+  <ItemGroup>
+    <!-- Community Toolkit Packages -->
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+
+    <!-- SQL Client Packages -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" />
+	
+    <!-- Entity Framework Packages -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
+	
+    <!-- Hosting Packages -->
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.11" />
+	
+    <!-- Serilog Packages -->
     <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+	
+    <!-- WPF-UI Packages -->
     <PackageReference Include="WPF-UI" Version="4.3.0" />	
   </ItemGroup>
-
+  
+  <!-- ========================================================= -->
+  <!-- Excluded Files                                            -->
+  <!-- ========================================================= -->
   <ItemGroup>
-    <Resource Include="Resources\Images\Logo.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Resource>
+    <Compile Remove="logs\**" />
+    <EmbeddedResource Remove="logs\**" />
+    <Content Remove="logs\**" />
+    <None Remove="logs\**" />
+    <Page Remove="logs\**" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="docs\Images\" />
-    <Folder Include="Resources\Icons\" />
-  </ItemGroup>
-
+  <!-- ========================================================= -->
+  <!-- GitHub                                                    -->
+  <!-- ========================================================= -->
   <ItemGroup>
     <None Include=".github\copilot-instructions.md" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Compile Update="Properties\Settings.Designer.cs">
-      <DesignTimeSharedInput>True</DesignTimeSharedInput>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Settings.settings</DependentUpon>
-    </Compile>
-    <Compile Update="Resources\Languages\Strings.Designer.cs">
-      <DesignTime>True</DesignTime>
-      <AutoGen>True</AutoGen>
-      <DependentUpon>Strings.resx</DependentUpon>
-    </Compile>
-  </ItemGroup>
-
+  <!-- ========================================================= -->
+  <!-- Localization                                              -->
+  <!-- ========================================================= -->
   <ItemGroup>
     <EmbeddedResource Update="Resources\Languages\Strings.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Strings.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
-
+  
+  <!-- ========================================================= -->
+  <!-- Configuration Files                                       -->
+  <!-- ========================================================= -->
   <ItemGroup>
-    <None Update="appsettings.Development.json">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Update="Properties\Settings.settings">
-      <Generator>SettingsSingleFileGenerator</Generator>
-      <LastGenOutput>Settings.Designer.cs</LastGenOutput>
+    <None Update="appsettings.Development.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
   
+  <!-- ========================================================= -->
+  <!-- Resources                                        		 -->
+  <!-- ========================================================= -->
   <ItemGroup>
-	<None Include="CHANGELOG.md" Link="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
-	<None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="Resources\Images\Logo.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\Images\Logo.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+  </ItemGroup>
+  
+  <!-- ========================================================= -->
+  <!-- Documentation                                             -->
+  <!-- ========================================================= -->
+  <ItemGroup>
+    <None Include="CHANGELOG.md" Link="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

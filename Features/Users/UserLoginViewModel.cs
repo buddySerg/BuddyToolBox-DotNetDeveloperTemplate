@@ -25,7 +25,7 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
 
     #region Public Properties
     [ObservableProperty]
-    private string _userName;
+    private string _userName = string.Empty;
     [ObservableProperty]
     private string _userPassword = string.Empty;
     [ObservableProperty]
@@ -52,7 +52,7 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
 
         if (loginResult.Status == ResultStatus.Unauthorized)
         {
-            LoginMessage = loginResult.Message;
+            LoginMessage = loginResult.Message ?? "";
             return false;
         }
 
@@ -64,7 +64,7 @@ public partial class UserLoginViewModel : LocalizedViewModelBase
         }
         else
         {
-            LoginMessage = loginResult.Message;
+            LoginMessage = loginResult.Message ?? "";
             return false;
         }
     }

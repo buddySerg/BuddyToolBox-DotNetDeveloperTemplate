@@ -1,4 +1,5 @@
-﻿using BTB.Core.Base;
+﻿using BTB.Core;
+using BTB.Core.Base;
 using BTB.Core.Enums;
 using BTB.Core.Localization;
 
@@ -18,6 +19,8 @@ public sealed partial class SplashViewModel : LocalizedViewModelBase
     /// Gets the current application state.
     /// </summary>
     public ApplicationState ApplicationState { get; }
+    public static string ApplicationVersion => ApplicationBuildInfo.Version;
+
     #endregion Public Properties
 
     // Constructor

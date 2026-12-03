@@ -1,4 +1,10 @@
  # .NET Developer Template
+![.NET](https://img.shields.io/badge/.NET-8.0-blue)
+![WPF](https://img.shields.io/badge/UI-WPF-orange)
+![C#](https://img.shields.io/badge/C%23-Latest-purple)
+![License](https://img.shields.io/badge/License-MIT-green)
+![Architecture](https://img.shields.io/badge/Architecture-Feature--Based%20MVVM-brightgreen)
+
 A modern .NET WPF application template built on a Feature-Based MVVM architecture for scalable and maintainable desktop applications.
 
 ## Screenshots
@@ -37,26 +43,26 @@ A modern .NET WPF application template built on a Feature-Based MVVM architectur
 </table>
 
 ## Features
-- Feature-Based MVVM architecture
+- Feature-Based MVVM Architecture
 - Dependency Injection
-- Entity Framework Core
-- Microsoft SQL Server
+- User Authentication
+- User Management
+- Dashboard
+- Configuration Management
 - Application Localization
 - Application Theming
 - Structured Logging
-- Configuration Management
-- User Management
-- User Authentication
-- Dashboard
+- Entity Framework Core
+- Microsoft SQL Server
 - WPF UI Integration
-- Clean, Modular and Maintainable Design
 - Reusable Components
+- Clean, Modular and Maintainable Design
 
 ## Technology Stack
-- .NET & C# & WPF
+- .NET 8 / C# / WPF
 - Dependency Injection (DI)
 - Feature-Based MVVM architecture
-- WPF UI 4.3.0 (only Controls)
+- WPF UI 4.3.0 (Controls only)
 - CommunityToolkit.Mvvm
 - Entity Framework Core
 - Microsoft SQL Server
@@ -90,6 +96,7 @@ I'd love to hear your feedback, ideas, and suggestions!
 
 Whether it's a small improvement, a new feature idea, or constructive criticism – all feedback is very welcome and appreciated.
 
+Feel free to open an issue or submit a pull request.
 ## License
 
 The .NET Developer Template is free and open-source software licensed under the MIT License.
@@ -102,9 +109,11 @@ See the [LICENSE](LICENSE.txt) file for details.
 
 ## Contact
 
-Do you have any questions, feedback or suggestions? Feel free to contact me!
+Questions, feedback or feature requests are always welcome.
 
 **Sergej Steinke**
 
 - **Email:** [info@BuddyToolBox.de](mailto:info@BuddyToolBox.de)
 - **LinkedIn:** [https://www.linkedin.com/in/sergej-steinke](https://www.linkedin.com/in/sergej-steinke)
+
+⭐ If you find this project useful, consider giving it a star on GitHub.
