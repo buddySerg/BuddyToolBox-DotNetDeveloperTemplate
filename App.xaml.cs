@@ -115,13 +115,20 @@ public partial class App : Application
     {
         IServiceCollection services = builder.Services;
 
-        // Register JsonRepository for UserSettings, ensuring that the settings file is created in the user's local application data directory.
-        services.AddSingleton<IJsonRepository<UserSettings>>(sp =>
+        // Register HttpRepository for API calls, with a base address and timeout configured from application settings.
+        services.AddHttpClient<IHttpRepository, HttpRepository>(client =>
         {
-            ILogger<JsonRepository<UserSettings>> logger = sp.GetRequiredService<ILogger<JsonRepository<UserSettings>>>();
+            client.BaseAddress = new Uri(ApplicationBuildInfo.ApiUrl);
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+
+        // Register JsonRepository for UserSettings, ensuring that the settings file is created in the user's local application data directory.
+        services.AddSingleton<IJsonFileRepository<UserSettings>>(sp =>
+        {
+            ILogger<JsonFileRepository<UserSettings>> logger = sp.GetRequiredService<ILogger<JsonFileRepository<UserSettings>>>();
             string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BuddyToolBox");
             Directory.CreateDirectory(settingsDirectory);
-            return new JsonRepository<UserSettings>(Path.Combine(settingsDirectory, "settings.user.json"), logger);
+            return new JsonFileRepository<UserSettings>(Path.Combine(settingsDirectory, "settings.user.json"), logger);
         });
         services.AddSingleton<IUserSettingsService, UserSettingsService>();
 

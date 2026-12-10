@@ -8,13 +8,13 @@ namespace BTB.Core.Repositories;
 /// <summary>
 /// Provides a file-based repository for JSON serialized data.
 /// </summary>
-public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T : class, new()
+public sealed class JsonFileRepository<T> : IJsonFileRepository<T>, IDisposable where T : class, new()
 {
     #region Private Fields
     private const int BufferSize = 4096;
     private readonly string _filePath;
     private readonly JsonSerializerOptions _options;
-    private readonly ILogger<JsonRepository<T>> _logger;
+    private readonly ILogger<JsonFileRepository<T>> _logger;
 
     // Prevent concurrent writes from racing with each other.
     private readonly SemaphoreSlim _writeLock = new(1, 1);
@@ -28,7 +28,7 @@ public sealed class JsonRepository<T> : IJsonRepository<T>, IDisposable where T 
     #endregion
 
     // Cunstructor
-    public JsonRepository(string path, ILogger<JsonRepository<T>> logger, JsonSerializerOptions? options = null)
+    public JsonFileRepository(string path, ILogger<JsonFileRepository<T>> logger, JsonSerializerOptions? options = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(logger);

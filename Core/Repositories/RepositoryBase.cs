@@ -1,7 +1,10 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using BTB.Core.Results;
+using BTB.Data;
+
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
-namespace BTB.Data;
+namespace BTB.Core.Repositories;
 
 /// <summary>
 /// Provides shared repository infrastructure for database context creation,execution wrappers, and consistent exception handling.

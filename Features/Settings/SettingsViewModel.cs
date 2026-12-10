@@ -23,7 +23,7 @@ namespace BTB.Features.Settings
     public sealed partial class SettingsViewModel : LocalizedViewModelBase, INavigationAware
     {
         #region Private Fields
-        private readonly IJsonRepository<ApplicationSettings> _repository;
+        private readonly IJsonFileRepository<ApplicationSettings> _repository;
         private readonly IDialogService _dialogService;
         private readonly ILogger<SettingsViewModel> _logger;
         private ApplicationSettings _originalSettings = default!;
@@ -63,7 +63,7 @@ namespace BTB.Features.Settings
         public SettingsViewModel(
             IOptions<ApplicationSettings> settings,
             ILocalizationService localization,
-            IJsonRepository<ApplicationSettings> repository,
+            IJsonFileRepository<ApplicationSettings> repository,
             IEncryptionService encryptionService, IConnectionStringFactory connectionStringFactory,
             IDialogService dialogService,
             ILogger<SettingsViewModel> logger) : base(localization)

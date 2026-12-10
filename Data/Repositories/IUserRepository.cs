@@ -1,4 +1,5 @@
-﻿using BTB.Data.Entities;
+﻿using BTB.Core.Results;
+using BTB.Data.Entities;
 
 namespace BTB.Data.Repositories;
 

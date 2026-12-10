@@ -12,7 +12,7 @@ public sealed class UserSettingsService : IUserSettingsService
     /// <summary>
     /// Repository used to load and save user settings as JSON.
     /// </summary>
-    private readonly IJsonRepository<UserSettings> _repository;
+    private readonly IJsonFileRepository<UserSettings> _repository;
 
     /// <summary>
     /// Synchronizes concurrent access to settings load and update operations.
@@ -29,7 +29,7 @@ public sealed class UserSettingsService : IUserSettingsService
 
 
     // Constructor
-    public UserSettingsService(IJsonRepository<UserSettings> repository)
+    public UserSettingsService(IJsonFileRepository<UserSettings> repository)
     {
         ArgumentNullException.ThrowIfNull(repository);
 

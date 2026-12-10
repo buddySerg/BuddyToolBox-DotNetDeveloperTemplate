@@ -4,7 +4,7 @@
     /// Defines operations for managing JSON data persisted in a file.
     /// </summary>
     /// <typeparam name="T">The type of data managed by the repository.</typeparam>
-    public interface IJsonRepository<T> where T : class, new()
+    public interface IJsonFileRepository<T> where T : class, new()
     {
         /// <summary>
         /// Gets a value indicating whether the JSON file exists.

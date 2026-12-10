@@ -1,0 +1,62 @@
+[
+    {
+        "version": "1.0.0",
+        "releaseDate": "2026-11-01",
+        "changes": [
+            {
+                "category": "Initial Release",
+                "description": "Released the .NET Developer Template."
+            },
+            {
+                "category": "Initial Release",
+                "description": "Established the foundational architecture and project structure."
+            },
+            {
+                "category": "Initial Release",
+                "description": "Included standard components and best practices for .NET application development."
+                
+            }
+        ]
+    },
+    {
+        "version": "1.0.1",
+        "releaseDate": "2026-11-23",
+        "changes": [
+            {
+                "category": "Added",
+                "description": "Added user authentication and login functionality."
+            },
+            {
+                "category": "Added",
+                "description": "Added an example feature template to simplify the implementation of new application features."
+            },
+            {
+                "category": "Improved",
+                "description": "Improved the overall project structure and extensibility to support future feature development."
+            }
+        ]
+    },
+    {
+        "version": "1.0.2",
+        "releaseDate": "2026-11-30",
+        "changes": [
+            {
+                "category": "Added",
+                "description": "Added a dashboard featuring software statistics and an overview of user activity."
+            },
+            {
+                "category": "Added",
+                "description": "Added configurable authentication settings through project-specific variables."
+            },
+            {
+                "category": "Improved",
+                "description": "Improved the overall project structure and extensibility to support future feature development."
+            },
+            {
+                "category": "Fixed",
+                "description": "Fixed a password encryption issue that caused authentication failures during login."
+            }
+
+        ]
+    }
+]

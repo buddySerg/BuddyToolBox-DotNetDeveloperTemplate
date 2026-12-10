@@ -1,0 +1,6 @@
+RewriteEngine On
+
+RewriteRule ^version/?$ version.php
+RewriteRule ^latest/?$ latest.php
+RewriteRule ^changelog/?$ changelog.php
+RewriteRule ^check/?$ check.php

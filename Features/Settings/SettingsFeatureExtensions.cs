@@ -26,11 +26,11 @@ public static class SettingsFeatureExtensions
     public static IServiceCollection AddSettingsFeature(this IServiceCollection services, NavigationRegistry navigation)
     {
         // JSON repository registration
-        services.AddSingleton<IJsonRepository<ApplicationSettings>>(sp =>
+        services.AddSingleton<IJsonFileRepository<ApplicationSettings>>(sp =>
         {
-            ILogger<JsonRepository<ApplicationSettings>> logger = sp.GetRequiredService<ILogger<JsonRepository<ApplicationSettings>>>();
+            ILogger<JsonFileRepository<ApplicationSettings>> logger = sp.GetRequiredService<ILogger<JsonFileRepository<ApplicationSettings>>>();
             string filePath = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
-            return new JsonRepository<ApplicationSettings>(filePath, logger);
+            return new JsonFileRepository<ApplicationSettings>(filePath, logger);
         });
 
         // View and view model registration

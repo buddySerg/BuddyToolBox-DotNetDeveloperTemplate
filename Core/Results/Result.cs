@@ -1,6 +1,6 @@
 ﻿using BTB.Core.Enums;
 
-namespace BTB.Data;
+namespace BTB.Core.Results;
 
 /// <summary>
 /// Represents the result of an operation, including its status and any associated error message.
@@ -28,7 +28,7 @@ public class Result
         ErrorCode = errorCode;
     }
 
-    #region Public Methodes
+    #region Public Methods
     public static Result Success(string? message = null) => new(ResultStatus.Success, message);
     public static Result NotFound(string? message = null) => new(ResultStatus.NotFound, message);
     public static Result ValidationError(string? message = null) => new(ResultStatus.ValidationError, message);
