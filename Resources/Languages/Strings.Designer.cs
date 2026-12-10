@@ -277,6 +277,15 @@ namespace BTB.Resources.Languages {
         }
         
         /// <summary>
+        ///   Sucht eine lokalisierte Zeichenfolge, die Latest version ähnelt.
+        /// </summary>
+        internal static string Features_Dashboard_LatestVersion {
+            get {
+                return ResourceManager.GetString("Features.Dashboard.LatestVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Sucht eine lokalisierte Zeichenfolge, die Dashboard ähnelt.
         /// </summary>
         internal static string Features_Dashboard_MenuLabel {

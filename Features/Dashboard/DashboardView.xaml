@@ -13,10 +13,8 @@
     <UserControl.Resources>
 
         <Style BasedOn="{StaticResource {x:Type ui:Card}}" TargetType="ui:Card">
-            <Setter Property="HorizontalAlignment" Value="Stretch" />
-            <Setter Property="VerticalAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Top" />
-            <Setter Property="Margin" Value="0,10,10,0" />
+            <Setter Property="Margin" Value="0,10,20,0" />
             <Setter Property="Padding" Value="10" />
         </Style>
 
@@ -42,6 +40,7 @@
             TargetType="TextBlock">
             <Setter Property="Margin" Value="25,0,0,10" />
             <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource Brush.AccentColor}" />
         </Style>
 
     </UserControl.Resources>
@@ -67,7 +66,6 @@
                 Content="{Binding Translate[Features.Dashboard.ContentLabel]}"
                 Style="{StaticResource Content.Label}" />
 
-
             <Border
                 Grid.ColumnSpan="2"
                 BorderBrush="{DynamicResource Brush.Content.Border}"
@@ -78,12 +76,12 @@
         <UniformGrid
             Grid.Row="1"
             Margin="0"
-            Columns="4">
+            Columns="3">
             <ui:Card>
 
                 <StackPanel>
 
-                    <!--  Users: Header  -->
+                    <!--  Software: Header  -->
                     <StackPanel Margin="0,0,0,20" Orientation="Horizontal">
                         <ui:SymbolIcon
                             Margin="0,0,10,0"
@@ -99,9 +97,12 @@
                             Text="Software" />
                     </StackPanel>
 
-                    <!--  Users: Values  -->
+                    <!--  Software: Values  -->
                     <Grid HorizontalAlignment="Left">
                         <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                            <RowDefinition />
                             <RowDefinition />
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
@@ -114,11 +115,31 @@
                             Grid.Column="0"
                             Style="{StaticResource Style.Title}"
                             Text="Version" />
+
                         <TextBlock
                             Grid.Row="0"
                             Grid.Column="1"
                             Style="{StaticResource Style.Value}"
                             Text="{Binding ApplicationVersion}" />
+
+                        <TextBlock
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Style="{StaticResource Style.Title}"
+                            Text="{Binding Translate[Features.Dashboard.LatestVersion]}" />
+
+                        <StackPanel
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Style.Value}" Text="{Binding VersionCheckResponse.CurrentVersion}" />
+                            <TextBlock Margin="15,0,0,0" Visibility="{Binding VersionCheckResponse.UpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                <Hyperlink Command="{Binding OpenDownloadPageCommand}" FontSize="14">
+                                    Download
+                                </Hyperlink>
+                            </TextBlock>
+                        </StackPanel>
+
                     </Grid>
                 </StackPanel>
             </ui:Card>
@@ -162,16 +183,19 @@
                             Grid.Column="0"
                             Style="{StaticResource Style.Title}"
                             Text="{Binding Translate[Features.Dashboard.TotalUsers]}" />
+
                         <TextBlock
                             Grid.Row="0"
                             Grid.Column="1"
                             Style="{StaticResource Style.Value}"
                             Text="{Binding TotalUsers}" />
+
                         <TextBlock
                             Grid.Row="1"
                             Grid.Column="0"
                             Style="{StaticResource Style.Title}"
                             Text="{Binding Translate[Features.Dashboard.ActiveUsers]}" />
+
                         <TextBlock
                             Grid.Row="1"
                             Grid.Column="1"
@@ -184,30 +208,35 @@
                             Style="{StaticResource Style.Title}"
                             Text="Admins"
                             Visibility="{Binding ShowUsersRolle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <TextBlock
                             Grid.Row="2"
                             Grid.Column="1"
                             Style="{StaticResource Style.Value}"
                             Text="{Binding AdminUsersCount}"
                             Visibility="{Binding ShowUsersRolle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <TextBlock
                             Grid.Row="3"
                             Grid.Column="0"
                             Style="{StaticResource Style.Title}"
                             Text="{Binding Translate[Features.Dashboard.Users]}"
                             Visibility="{Binding ShowUsersRolle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <TextBlock
                             Grid.Row="3"
                             Grid.Column="1"
                             Style="{StaticResource Style.Value}"
                             Text="{Binding RegularUsersCount}"
                             Visibility="{Binding ShowUsersRolle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <TextBlock
                             Grid.Row="4"
                             Grid.Column="0"
                             Style="{StaticResource Style.Title}"
                             Text="{Binding Translate[Features.Dashboard.GuestUsers]}"
                             Visibility="{Binding ShowUsersRolle, Converter={StaticResource BooleanToVisibilityConverter}}" />
+
                         <TextBlock
                             Grid.Row="4"
                             Grid.Column="1"
@@ -220,7 +249,5 @@
             </ui:Card>
 
         </UniformGrid>
-
     </Grid>
-
 </UserControl>

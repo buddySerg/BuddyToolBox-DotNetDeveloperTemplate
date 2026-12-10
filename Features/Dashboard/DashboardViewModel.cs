@@ -1,13 +1,18 @@
 ﻿using System.ComponentModel;
+using System.Diagnostics;
 
 using BTB.Core;
 using BTB.Core.Base;
 using BTB.Core.Enums;
 using BTB.Core.Localization;
+using BTB.Core.Repositories;
+using BTB.Core.Results;
+using BTB.Data.Contracts.Api.Responses;
 using BTB.Data.Entities;
 using BTB.Data.Repositories;
 
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BTB.Features.Dashboard;
 
@@ -16,11 +21,15 @@ public partial class DashboardViewModel : LocalizedViewModelBase
 
     #region private Fields
     private readonly IUserRepository _userRepository;
+    private readonly IHttpRepository _httpRepository;
     #endregion
 
     #region Public Properties
     [ObservableProperty]
     private ApplicationState _applicationState;
+
+    [ObservableProperty]
+    private VersionCheckResponse? _versionCheckResponse;
 
     [ObservableProperty]
     private int totalUsers;
@@ -49,9 +58,10 @@ public partial class DashboardViewModel : LocalizedViewModelBase
     #endregion
 
     // Constructor
-    public DashboardViewModel(ILocalizationService localization, IUserRepository userRepository, ApplicationState applicationState) : base(localization)
+    public DashboardViewModel(ILocalizationService localization, IUserRepository userRepository, IHttpRepository httpRepository, ApplicationState applicationState) : base(localization)
     {
         _userRepository = userRepository;
+        _httpRepository = httpRepository;
         ApplicationState = applicationState;
 
         ApplicationState.PropertyChanged += ApplicationState_PropertyChanged;
@@ -67,9 +77,28 @@ public partial class DashboardViewModel : LocalizedViewModelBase
     }
     #endregion
 
+    #region Commands
+    [RelayCommand]
+    private void OpenDownloadPage()
+    {
+        if (string.IsNullOrWhiteSpace(VersionCheckResponse?.DownloadUrl))
+        {
+            return;
+        }
+
+        Process.Start(
+            new ProcessStartInfo
+            {
+                FileName = VersionCheckResponse?.DownloadUrl,
+                UseShellExecute = true
+            });
+    }
+    #endregion
+
     #region Private Methods
     private async Task LoadAsync()
     {
+        // User statistics
         List<User>? users = (await _userRepository.GetAllAsync()).Value;
 
         TotalUsers = users?.Count ?? 0;
@@ -77,6 +106,14 @@ public partial class DashboardViewModel : LocalizedViewModelBase
         AdminUsersCount = users?.Count(x => x.Role == UserRole.Admin) ?? 0;
         RegularUsersCount = users?.Count(x => x.Role == UserRole.User) ?? 0;
         GuestUsersCount = users?.Count(x => x.Role == UserRole.Guest) ?? 0;
+
+        // Version check
+        ApiResult<VersionCheckResponse> response = await _httpRepository.GetAsync<VersionCheckResponse>($"check?version={ApplicationBuildInfo.Version}");
+        if (response == null || !response.IsSuccess)
+        {
+            return;
+        }
+        VersionCheckResponse = response.Value;
     }
     #endregion
 }

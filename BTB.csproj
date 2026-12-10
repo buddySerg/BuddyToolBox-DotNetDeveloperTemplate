@@ -53,7 +53,6 @@
 
     <BuildInfoLines Include="    public const string Company = &quot;$(Company)&quot;%3B" />
     <BuildInfoLines Include="    public const string Product = &quot;$(Product)&quot;%3B" />
-    <BuildInfoLines Include="    public const string Description = &quot;$(Description)&quot;%3B" />
     <BuildInfoLines Include="    public const string Copyright = &quot;$(Copyright)&quot;%3B" />
     
     <BuildInfoLines Include="    public const string ApiUrl = @&quot;$(ApiUrl)&quot;%3B" />
@@ -64,10 +63,7 @@
   </ItemGroup>
 
   <Target Name="GenerateBuildInfo" BeforeTargets="BeforeCompile">
-    <WriteLinesToFile
-      File="$(IntermediateOutputPath)ApplicationBuildInfo.g.cs"
-      Lines="@(BuildInfoLines)"
-      Overwrite="true" />
+    <WriteLinesToFile File="$(IntermediateOutputPath)ApplicationBuildInfo.g.cs" Lines="@(BuildInfoLines)" Overwrite="true" />
   </Target>
   <ItemGroup>
     <Compile Include="$(IntermediateOutputPath)ApplicationBuildInfo.g.cs" />
@@ -81,19 +77,22 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
     <!-- SQL Client Packages -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.0.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
 	
     <!-- Entity Framework Packages -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.11" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
 	
-    <!-- Hosting Packages -->
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.11" />
-	
+    <!-- Extensions Packages -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+	  <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+
     <!-- Serilog Packages -->
-    <PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-    <PackageReference Include="Serilog.Settings.Configuration" Version="10.0.1" />
-    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.Async" Version="2.*" />
 	
     <!-- WPF-UI Packages -->
     <PackageReference Include="WPF-UI" Version="4.3.0" />	
@@ -157,6 +156,13 @@
   <ItemGroup>
     <None Include="CHANGELOG.md" Link="CHANGELOG.md" CopyToOutputDirectory="PreserveNewest" />
     <None Include="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Update="Resources\Languages\Strings.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Strings.resx</DependentUpon>
+    </Compile>
   </ItemGroup>
 
 </Project>

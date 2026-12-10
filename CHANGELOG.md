@@ -9,9 +9,6 @@
 ### **Improved**
 - Improved the overall project structure and extensibility to support future feature development.
 
-### **Fixed**
-- Fixed a password encryption issue that caused authentication failures during login.
-
 ## **[1.0.1] - 2026-11-23**
 
 ### **Added**

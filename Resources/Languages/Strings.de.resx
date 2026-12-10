@@ -400,4 +400,7 @@ Möchtest du diese verwerfen?</value>
   <data name="Features.Dashboard.GuestUsers" xml:space="preserve">
     <value>Gastbenutzer</value>
   </data>
+  <data name="Features.Dashboard.LatestVersion" xml:space="preserve">
+    <value>Aktuelle Version</value>
+  </data>
 </root>
