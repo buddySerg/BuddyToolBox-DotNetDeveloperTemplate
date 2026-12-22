@@ -3,7 +3,7 @@ using BTB.Core.Results;
 using BTB.Data.Entities;
 using BTB.Data.Repositories;
 
-namespace BTB.Core.Services;
+namespace BTB.Services;
 
 /// <summary>
 /// Coordinates user operations and delegates persistence and password handling 

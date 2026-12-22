@@ -1,9 +1,10 @@
-﻿using BTB.Core.Base;
+﻿using BTB.Core;
+using BTB.Core.Base;
 using BTB.Core.Enums;
-using BTB.Core.Localization;
 using BTB.Core.Results;
-using BTB.Core.Services;
 using BTB.Data.Entities;
+using BTB.Services;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 

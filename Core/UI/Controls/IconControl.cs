@@ -82,28 +82,24 @@ public sealed class IconControl : IconElement
 
         object? resource = TryFindResource(IconResourceKey) ?? Application.Current?.TryFindResource(IconResourceKey);
 
-        switch (resource)
+        return resource switch
         {
-            case null:
-                return new Border();
-            case SymbolIconSource symbol:
-                return new SymbolIcon
-                {
-                    Symbol = symbol.Symbol,
-                    Width = IconSize,
-                    Height = IconSize
-                };
-            case ImageSource image:
-                return new System.Windows.Controls.Image
-                {
-                    Source = image,
-                    Width = IconSize,
-                    Height = IconSize,
-                    Stretch = Stretch.Uniform
-                };
-            default:
-                return new Border();
-        }
+            null => new Border(),
+            SymbolIconSource symbol => new SymbolIcon
+            {
+                Symbol = symbol.Symbol,
+                Width = IconSize,
+                Height = IconSize
+            },
+            ImageSource image => new System.Windows.Controls.Image
+            {
+                Source = image,
+                Width = IconSize,
+                Height = IconSize,
+                Stretch = Stretch.Uniform
+            },
+            _ => new Border(),
+        };
     }
 
     /// <summary>

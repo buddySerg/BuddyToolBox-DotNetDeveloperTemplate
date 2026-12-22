@@ -1,9 +1,9 @@
 using BTB.Core.Base;
-using BTB.Core.Localization;
 using BTB.Core.Navigation;
-using BTB.Core.Services;
-using BTB.Core.Theme;
+using BTB.Features.Core;
 using BTB.Features.Navigation;
+using BTB.Services.Authentication;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -85,19 +85,24 @@ namespace BTB.Core
         [RelayCommand]
         private async Task LoginAsync()
         {
-            await _authenticationService.ShowLoginAsync();
-            _logger.LogDebug("User {UserId} logged in.", ApplicationState.CurrentUser?.UserName);
+            bool isLoginSuccessful = await _authenticationService.ShowLoginAsync();
+
+            if (isLoginSuccessful)
+            {
+                await _navigationService.NavigateAsync("dashboard");
+            }
         }
 
-        [RelayCommand]
         /// <summary>
         /// Log out the current user.
         /// </summary>
-        private Task LogoutAsync()
+        [RelayCommand]
+        private async Task LogoutAsync()
         {
             _logger.LogDebug("User {UserId} logged out.", ApplicationState.CurrentUser?.UserName);
             ApplicationState.Logout();
-            return Task.CompletedTask;
+            await _navigationService.ClearAsync();
+            await LoginAsync();
         }
         #endregion
     }

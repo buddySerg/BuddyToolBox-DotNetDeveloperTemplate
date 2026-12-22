@@ -4,12 +4,12 @@ using System.Diagnostics;
 using BTB.Core;
 using BTB.Core.Base;
 using BTB.Core.Enums;
-using BTB.Core.Localization;
 using BTB.Core.Repositories;
 using BTB.Core.Results;
 using BTB.Data.Contracts.Api.Responses;
 using BTB.Data.Entities;
 using BTB.Data.Repositories;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

@@ -16,6 +16,11 @@ public interface INavigationService
     Task NavigateAsync(string route);
 
     /// <summary>
+    /// Clears the existing content asynchronously.
+    /// </summary>
+    Task ClearAsync();
+
+    /// <summary>
     /// Navigates back asynchronously.
     /// </summary>
     Task GoBackAsync();

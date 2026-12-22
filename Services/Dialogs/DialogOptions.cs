@@ -1,6 +1,6 @@
 ﻿using Wpf.Ui.Controls;
 
-namespace BTB.Core.Dialogs;
+namespace BTB.Services.Dialogs;
 
 /// <summary>
 /// Defines the configurable options for displaying a dialog.

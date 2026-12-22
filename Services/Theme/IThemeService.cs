@@ -1,6 +1,6 @@
 ﻿using BTB.Core.Enums;
 
-namespace BTB.Core.Theme;
+namespace BTB.Services.Theme;
 
 public interface IThemeService
 {

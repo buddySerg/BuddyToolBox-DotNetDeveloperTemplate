@@ -4,7 +4,7 @@ using BTB.Data.Entities;
 using CommunityToolkit.Mvvm.ComponentModel;
 
 
-namespace BTB.Core.Base;
+namespace BTB.Core;
 
 /// <summary>
 /// Stores application build information and authentication state, including the current user and access role.

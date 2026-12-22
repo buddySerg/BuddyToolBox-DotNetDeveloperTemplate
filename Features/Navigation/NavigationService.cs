@@ -63,6 +63,27 @@ public sealed class NavigationService : INavigationService, IDisposable
         }
     }
 
+    public async Task ClearAsync()
+    {
+        await _navigationLock.WaitAsync();
+
+        try
+        {
+            NavigationEntry? current = _navigationState.Current;
+
+            if (current?.ViewModel is INavigationAware aware)
+            {
+                await aware.OnNavigatedFromAsync(current.Context);
+            }
+
+            _navigationState.Clear();
+        }
+        finally
+        {
+            _navigationLock.Release();
+        }
+    }
+
     public async Task GoBackAsync()
     {
         await _navigationLock.WaitAsync();

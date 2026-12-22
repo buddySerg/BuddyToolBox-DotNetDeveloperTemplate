@@ -1,6 +1,6 @@
 ﻿using Wpf.Ui.Controls;
 
-namespace BTB.Core.Dialogs;
+namespace BTB.Services.Dialogs;
 
 /// <summary>
 /// Provides methods for displaying dialogs to the user.

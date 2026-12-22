@@ -1,9 +1,10 @@
 ﻿using System.Collections.ObjectModel;
 
+using BTB.Core;
 using BTB.Core.Base;
-using BTB.Core.Localization;
 using BTB.Core.Navigation;
 using BTB.Core.UI.Controls;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.Input;
 

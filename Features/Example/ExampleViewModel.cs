@@ -1,5 +1,5 @@
 ﻿using BTB.Core.Base;
-using BTB.Core.Localization;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 

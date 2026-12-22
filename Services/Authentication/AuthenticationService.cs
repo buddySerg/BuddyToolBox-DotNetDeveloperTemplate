@@ -1,13 +1,17 @@
-﻿using BTB.Core.Base;
-using BTB.Core.Dialogs;
-using BTB.Core.Localization;
+﻿using BTB.Core;
+using BTB.Core.Base;
 using BTB.Features.Users;
+using BTB.Services.Dialogs;
+using BTB.Services.Localization;
 
-namespace BTB.Core.Services;
+using Wpf.Ui.Controls;
+
+namespace BTB.Services.Authentication;
 
 /// <summary>
-/// User authentication by determining whether login is required and displaying the login dialog when necessary.
+/// Provides authentication workflow coordination, including login requirement checks and login dialog handling.
 /// </summary>
+/// <remarks>Uses localized login prompts and validates login input through the configured dialog primary-button validation.</remarks>
 public class AuthenticationService : LocalizedViewModelBase, IAuthenticationService
 {
     #region Private Fields
@@ -20,9 +24,9 @@ public class AuthenticationService : LocalizedViewModelBase, IAuthenticationServ
     public AuthenticationService(
         IUserService userService,
         IDialogService dialogService,
-        UserLoginViewModel userLoginViewModel, ILocalizationService localization) : base(localization)
+        UserLoginViewModel userLoginViewModel,
+        ILocalizationService localization) : base(localization)
     {
-
         _userService = userService;
         _dialogService = dialogService;
         _userLoginViewModel = userLoginViewModel;
@@ -36,30 +40,27 @@ public class AuthenticationService : LocalizedViewModelBase, IAuthenticationServ
     {
         if (!ApplicationBuildInfo.AuthenticationEnabled)
         {
-#pragma warning disable CS0162 // Unerreichbarer Code wurde entdeckt.
             return false;
-#pragma warning restore CS0162 // Unerreichbarer Code wurde entdeckt.
         }
 
         return (await _userService.IsLoginRequiredAsync()).Value;
     }
 
     /// <summary>
-    /// Shows the login dialog if authentication is required; otherwise completes without displaying anything. 
+    /// Displays the login dialog and waits for the user to complete or cancel login.
     /// </summary>
-    public async Task ShowLoginAsync()
+    /// <remarks>The login remains subject to validation through the configured primary-button validation.</remarks>
+    public async Task<bool> ShowLoginAsync()
     {
-        if (!await IsAuthenticationRequiredAsync())
-        {
-            return;
-        }
 
-        await _dialogService.Show(_userLoginViewModel, Translate["Features.Users.Login"],
+        ContentDialogResult dialogResult = await _dialogService.Show(_userLoginViewModel, Translate["Features.Users.Login"],
             new DialogOptions
             {
                 PrimaryButtonText = Translate["Features.Users.Login"],
                 PrimaryButtonValidation = _userLoginViewModel.ValidateLoginAsync
             });
+
+        return dialogResult == ContentDialogResult.Primary;
     }
     #endregion
 }

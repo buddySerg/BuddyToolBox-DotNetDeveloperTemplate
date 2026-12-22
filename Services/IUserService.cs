@@ -1,7 +1,7 @@
 ﻿using BTB.Core.Results;
 using BTB.Data.Entities;
 
-namespace BTB.Core.Services;
+namespace BTB.Services;
 
 /// <summary>
 /// Provides operations for retrieving, authenticating, and managing users.

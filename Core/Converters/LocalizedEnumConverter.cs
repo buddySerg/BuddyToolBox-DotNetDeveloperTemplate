@@ -2,7 +2,7 @@
 using System.Windows;
 using System.Windows.Data;
 
-using BTB.Core.Localization;
+using BTB.Services.Localization;
 
 using Microsoft.Extensions.DependencyInjection;
 

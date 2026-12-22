@@ -7,7 +7,7 @@ using BTB.Core.Enums;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
-namespace BTB.Core.Theme;
+namespace BTB.Services.Theme;
 
 /// <summary>
 /// Provides theme management for the application and its WPF UI controls.

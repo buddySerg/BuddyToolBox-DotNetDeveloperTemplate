@@ -1,4 +1,4 @@
-﻿using BTB.Core.Localization;
+﻿using BTB.Services.Localization;
 
 namespace BTB.Core.Base;
 

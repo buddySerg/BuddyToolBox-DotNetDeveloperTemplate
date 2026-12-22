@@ -1,10 +1,11 @@
 ﻿using System.Globalization;
 
 using BTB.Core.Settings;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace BTB.Core.Localization;
+namespace BTB.Features.Core;
 
 /// <summary>
 /// Provides the state and behavior for selecting and persisting the application's user interface culture.

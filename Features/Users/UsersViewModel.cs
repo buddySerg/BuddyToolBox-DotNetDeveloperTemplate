@@ -1,11 +1,11 @@
 using BTB.Core.Base;
-using BTB.Core.Dialogs;
-using BTB.Core.Localization;
 using BTB.Core.Navigation;
 using BTB.Core.Results;
 using BTB.Core.Settings;
 using BTB.Data.Entities;
 using BTB.Data.Repositories;
+using BTB.Services.Dialogs;
+using BTB.Services.Localization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;

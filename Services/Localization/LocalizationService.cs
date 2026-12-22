@@ -2,7 +2,7 @@
 using System.Globalization;
 using System.Resources;
 
-namespace BTB.Core.Localization;
+namespace BTB.Services.Localization;
 
 /// <summary>
 /// Provides access to localized resources and manages the culture used for localization.

@@ -1,23 +1,25 @@
 ﻿using System.Globalization;
-using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 
 using BTB.Core;
-using BTB.Core.Base;
-using BTB.Core.Dialogs;
 using BTB.Core.Enums;
 using BTB.Core.Helpers;
-using BTB.Core.Localization;
 using BTB.Core.Navigation;
 using BTB.Core.Repositories;
-using BTB.Core.Services;
+using BTB.Core.Results;
 using BTB.Core.Settings;
-using BTB.Core.Theme;
 using BTB.Data;
 using BTB.Data.Database;
 using BTB.Features;
+using BTB.Features.Core;
 using BTB.Features.Navigation;
 using BTB.Features.SplashScreen;
+using BTB.Services;
+using BTB.Services.Authentication;
+using BTB.Services.Dialogs;
+using BTB.Services.Localization;
+using BTB.Services.Theme;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -34,15 +36,29 @@ public partial class App : Application
 {
     #region Private Fields
     /// <summary>
-    /// The application host, if initialized.
+    /// The application host.
     /// </summary>
     private IHost? _host;
-    private const int SplashScreenDelay = 300; // Minimum time to show the splash screen in milliseconds
+
+    /// <summary>
+    /// Splash screen delay in milliseconds.
+    /// </summary>
+    private const int SplashScreenDelay = 300;
+
+    /// <summary>
+    /// HTTP client timeout in seconds.
+    /// </summary>
+    private const int HttpClientTimeout = 10;
+
+    /// <summary>
+    /// Prevents a dialog flood if the same UI exception is thrown repeatedly
+    /// </summary>
+    private bool _isShowingErrorDialog;
     #endregion
 
     #region Public Properties
     /// <summary>
-    /// Gets the service provider associated with the host.
+    /// Gets the service provider for the initialized host.
     /// </summary>
     public IServiceProvider Services => _host?.Services ?? throw new InvalidOperationException("Host not initialized.");
     #endregion
@@ -55,57 +71,149 @@ public partial class App : Application
         SplashWindow? splashWindow = null;
 
         base.OnStartup(e);
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
         try
         {
-            HostApplicationBuilder builder = Host.CreateApplicationBuilder();
+            ApplicationEnvironment.EnsureDirectories();
+
+            // Bootstrap logger: captures errors that happen before the host (and the configured Serilog logger) exists.
+            // Requires the Serilog.Sinks.File package. The configured logger replaces it once the host is built.
+            Log.Logger = new LoggerConfiguration().WriteTo.File(ApplicationEnvironment.LogFile, rollingInterval: RollingInterval.Day, retainedFileCountLimit: 7).CreateBootstrapLogger();
+
+            RegisterGlobalExceptionHandlers();
+
+            // The default builder already loads appsettings.json, appsettings.{Environment}.json and environment variables.
+            HostApplicationBuilder builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
+            {
+                ContentRootPath = AppContext.BaseDirectory
+            });
 
             ConfigureConfigurationAndSettings(builder);
             ConfigureLogging(builder);
             ConfigureServices(builder);
             ConfigureDatabase(builder);
+
             _host = builder.Build();
             await _host.StartAsync();
 
-            splashWindow = _host?.Services.GetRequiredService<SplashWindow>();
+            // Everything the splash screen needs (theme, language) is applied before the splash is created.
+            IUserSettingsService userSettingsService = _host.Services.GetRequiredService<IUserSettingsService>();
+            await userSettingsService.LoadAsync();
+            _host.Services.GetRequiredService<IThemeService>().SetTheme(userSettingsService.CurrentSettings.Theme);
+            _host.Services.GetRequiredService<ILocalizationService>().SetCulture(ResolveCulture(userSettingsService.CurrentSettings.UiCulture));
+
+            splashWindow = _host.Services.GetRequiredService<SplashWindow>();
             await ConfigureAndStartApplication(splashWindow);
         }
         catch (Exception ex)
         {
-            Log.Fatal(ex, "Application startup failed.");
-            MessageBox.Show("Application startup failed.\n\nSee log file for details.", "Application startup error", MessageBoxButton.OK, MessageBoxImage.Error);
+            Log.Fatal(ex, "Application startup failed. BaseDirectory: {Path}", AppContext.BaseDirectory);
+
+            // Close the splash first so it cannot cover the error dialog.
             splashWindow?.Close();
+            MessageBox.Show(
+                "Application startup failed.\n\nSee log file for details.",
+                "Application startup error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
             Shutdown(-1);
         }
     }
 
+    #region Events
+    /// <summary>
+    /// Registers handlers that log exceptions which are not caught anywhere else (UI thread, background threads, unobserved tasks).
+    /// </summary>
+    private void RegisterGlobalExceptionHandlers()
+    {
+        // DispatcherUnhandledException - WPF UI thread
+        DispatcherUnhandledException += OnDispatcherUnhandledException;
+
+        // AppDomain.UnhandledException - Last - chance unhandled exceptions
+        AppDomain.CurrentDomain.UnhandledException += OnAppDomainUnhandledException;
+
+        // TaskScheduler.UnobservedTaskException - Unobserved task failures
+        TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
+    }
+
+    private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        Log.Fatal(e.Exception, "Unhandled exception on the UI thread.");
+
+#if DEBUG
+        e.Handled = false;
+#else
+        e.Handled = true;
+
+        if (_isShowingErrorDialog)
+        {
+            Shutdown(-1);
+            return;
+        }
+
+        _isShowingErrorDialog = true;
+
+        try
+        {
+            MessageBox.Show(
+                "An unexpected error occurred.\n\nThe application will close.",
+                "Unexpected error",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isShowingErrorDialog = false;
+            Shutdown(-1);
+        }
+#endif
+    }
+
+    private static void OnAppDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
+    {
+        Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception. Terminating: {IsTerminating}", e.IsTerminating);
+
+        if (e.IsTerminating)
+        {
+            Log.CloseAndFlush();
+        }
+    }
+
+    private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
+    {
+        Log.Error(e.Exception, "Unobserved task exception.");
+        e.SetObserved();
+    }
+    #endregion
+
     #region Private Methods
 
     /// <summary>
-    /// Loads optional application configuration files and binds validated application settings.
+    /// Configures application settings and validates them during startup.  
     /// </summary>
     private static void ConfigureConfigurationAndSettings(HostApplicationBuilder builder)
     {
-        builder.Configuration
-            .SetBasePath(AppContext.BaseDirectory)
-            .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
-            .AddJsonFile("appsettings.user.json", optional: true, reloadOnChange: true);
-
         // Application Settings ( appsettings.json in the root of the project )
         builder.Services.AddOptions<ApplicationSettings>()
             .Bind(builder.Configuration)
-            .Validate(settings => settings.AppSettings.MaxItems is >= 1 and <= 10000, "ApplicationSettings: MaxItems must be between 1 and 10000.")
+            .Validate(settings => settings.AppSettings is { MaxItems: >= 1 and <= 10000 }, "ApplicationSettings: MaxItems must be between 1 and 10000.")
             .ValidateOnStart();
     }
 
     /// <summary>
-    /// Configures Serilog logging from the application configuration and registered services.
+    /// Configures Serilog as the application's single logging pipeline.
     /// </summary>
+    /// <remarks>Removes the default logging providers and adds Serilog using application configuration and service dependencies.</remarks>
     private static void ConfigureLogging(HostApplicationBuilder builder)
     {
-        builder.Services
-            .AddSerilog((services, configuration) => configuration.ReadFrom.Configuration(builder.Configuration)
-            .ReadFrom.Services(services));
+        builder.Logging.ClearProviders();
+
+        builder.Services.AddSerilog((services, configuration) =>
+            configuration
+                .ReadFrom.Configuration(builder.Configuration)
+                .ReadFrom.Services(services)
+        );
     }
 
     /// <summary>
@@ -119,16 +227,14 @@ public partial class App : Application
         services.AddHttpClient<IHttpRepository, HttpRepository>(client =>
         {
             client.BaseAddress = new Uri(ApplicationBuildInfo.ApiUrl);
-            client.Timeout = TimeSpan.FromSeconds(10);
+            client.Timeout = TimeSpan.FromSeconds(HttpClientTimeout);
         });
 
-        // Register JsonRepository for UserSettings, ensuring that the settings file is created in the user's local application data directory.
+        // Register the JSON repository for user settings.
         services.AddSingleton<IJsonFileRepository<UserSettings>>(sp =>
         {
             ILogger<JsonFileRepository<UserSettings>> logger = sp.GetRequiredService<ILogger<JsonFileRepository<UserSettings>>>();
-            string settingsDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BuddyToolBox");
-            Directory.CreateDirectory(settingsDirectory);
-            return new JsonFileRepository<UserSettings>(Path.Combine(settingsDirectory, "settings.user.json"), logger);
+            return new JsonFileRepository<UserSettings>(ApplicationEnvironment.UserSettingsFile, logger);
         });
         services.AddSingleton<IUserSettingsService, UserSettingsService>();
 
@@ -173,9 +279,12 @@ public partial class App : Application
     }
 
     /// <summary>
-    /// Configures the database context factory to use SQL Server with the connection string from the current
-    /// application settings.
+    /// Configures the SQL Server database context factory.
     /// </summary>
+    /// <remarks>
+    /// The factory is registered as transient to allow newly resolved factory instances to use the current connection settings.
+    /// Existing factory instances retain their configured options.
+    /// </remarks>
     private static void ConfigureDatabase(HostApplicationBuilder builder)
     {
         builder.Services.AddDbContextFactory<AppDbContext>(
@@ -186,19 +295,20 @@ public partial class App : Application
                   string connectionString = factory.Create(settingsMonitor.CurrentValue.Sql);
 
                   options.UseSqlServer(connectionString, sql =>
-                      {
-                          sql.EnableRetryOnFailure(
-                              maxRetryCount: 5,
-                              maxRetryDelay: TimeSpan.FromSeconds(10),
-                              errorNumbersToAdd: null);
-                          sql.CommandTimeout(30);
-                      });
+                  {
+                      sql.EnableRetryOnFailure(
+                          maxRetryCount: 5,
+                          maxRetryDelay: TimeSpan.FromSeconds(10),
+                          errorNumbersToAdd: null);
+                      sql.CommandTimeout(30);
+                  });
 #if DEBUG
                   options.EnableDetailedErrors();
                   options.UseLoggerFactory(sp.GetRequiredService<ILoggerFactory>());
                   options.EnableSensitiveDataLogging();
 #endif
-              });
+              },
+              lifetime: ServiceLifetime.Transient);
     }
 
     /// <summary>
@@ -214,49 +324,47 @@ public partial class App : Application
         // Show Splash Screen
         SplashViewModel splashViewModel = _host.Services.GetRequiredService<SplashViewModel>();
         splash?.Show();
-
-        // Set IsAuthenticationRequired of Application State 
-        ApplicationState applicationState = _host.Services.GetRequiredService<ApplicationState>();
-        IUserService userService = _host.Services.GetRequiredService<IUserService>();
-        applicationState.IsAuthenticationRequired = ApplicationBuildInfo.AuthenticationEnabled && (await userService.IsLoginRequiredAsync()).Value;
-
-        // Settings 
-        await splashViewModel.UpdateStatusAsync(StartupStep.LoadingSettings, 15);
-        IUserSettingsService userSettingsService = _host.Services.GetRequiredService<IUserSettingsService>();
-        await userSettingsService.LoadAsync();
-
-        // Theme
-        await splashViewModel.UpdateStatusAsync(StartupStep.ApplyingTheme, 30);
-        IThemeService themeService = _host.Services.GetRequiredService<IThemeService>();
-        themeService.SetTheme(userSettingsService.CurrentSettings.Theme);
+        await splashViewModel.UpdateStatusAsync(StartupStep.InitialisingApplication, 30);
 
         // Database migrations
         try
         {
-            await splashViewModel.UpdateStatusAsync(StartupStep.UpdatingDatabase, 55);
+            await splashViewModel.UpdateStatusAsync(StartupStep.UpdatingDatabase, 60);
             DatabaseUpdateService databaseUpdateService = _host.Services.GetRequiredService<DatabaseUpdateService>();
             await databaseUpdateService.UpdateAsync();
         }
         catch (Exception ex)
         {
             Log.Fatal(ex, "Database connection failed.");
+            splash?.Close();
             MessageBox.Show("Database connection failed.\n\nSee log file for details.", "Database connection error", MessageBoxButton.OK, MessageBoxImage.Error);
+            Shutdown(-1);
+            return;
         }
 
-        // Localization
-        await splashViewModel.UpdateStatusAsync(StartupStep.ApplyingLanguage, 70);
-        ILocalizationService localizationService = _host.Services.GetRequiredService<ILocalizationService>();
-        localizationService.SetCulture(CultureInfo.GetCultureInfo(userSettingsService.CurrentSettings.UiCulture));
-
-        // Set Navigation to the Dashboard as start
-        await splashViewModel.UpdateStatusAsync(StartupStep.LoadingUsers, 85);
-        INavigationService navigationService = _host.Services.GetRequiredService<INavigationService>();
-        await navigationService.NavigateAsync("dashboard");
+        // Set IsAuthenticationRequired of Application State 
+        ApplicationState applicationState = _host.Services.GetRequiredService<ApplicationState>();
+        applicationState.IsAuthenticationRequired = ApplicationBuildInfo.AuthenticationEnabled;
+        if (applicationState.IsAuthenticationRequired)
+        {
+            IUserService userService = _host.Services.GetRequiredService<IUserService>();
+            Result<bool> isLoginRequired = await userService.IsLoginRequiredAsync();
+            if (isLoginRequired.IsSuccess)
+            {
+                applicationState.IsAuthenticationRequired = isLoginRequired.Value;
+            }
+            else
+            {
+                // Fail closed: Login is still required
+                Log.Error("Could not determine whether a login is required. Keeping authentication enabled.");
+            }
+        }
 
         // MainWindow and MainViewModel
-        await splashViewModel.UpdateStatusAsync(StartupStep.StartingApplication, 100);
+        await splashViewModel.UpdateStatusAsync(StartupStep.StartingApplication, 90);
         MainWindow window = _host.Services.GetRequiredService<MainWindow>();
         MainWindow = window;
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
 
         // Show the main window
         window.Show();
@@ -264,35 +372,85 @@ public partial class App : Application
         await Task.Delay(SplashScreenDelay);
         splash?.Close();
 
-        IAuthenticationService authenticationService = _host.Services.GetRequiredService<IAuthenticationService>();
-        await authenticationService.ShowLoginAsync();
+        if (ApplicationBuildInfo.AuthenticationEnabled)
+        {
+            IAuthenticationService authenticationService = _host.Services.GetRequiredService<IAuthenticationService>();
+            if (await authenticationService.IsAuthenticationRequiredAsync())
+            {
+                bool isLoginSuccessful = await authenticationService.ShowLoginAsync();
+
+                if (!isLoginSuccessful)
+                {
+                    Shutdown(-1);
+                    return;
+                }
+            }
+        }
+
+        // Navigate to the dashboard.
+        INavigationService navigationService = _host.Services.GetRequiredService<INavigationService>();
+        await navigationService.NavigateAsync("dashboard");
+    }
+
+    /// <summary>
+    /// Returns the culture for the given name, or the current UI culture if the name is empty or unknown.
+    /// </summary>
+    private static CultureInfo ResolveCulture(string? cultureName)
+    {
+        if (string.IsNullOrWhiteSpace(cultureName))
+        {
+            return CultureInfo.CurrentUICulture;
+        }
+
+        try
+        {
+            return CultureInfo.GetCultureInfo(cultureName);
+        }
+        catch (CultureNotFoundException ex)
+        {
+            Log.Warning(ex, "Unknown UI culture '{Culture}' in user settings. Falling back to the current UI culture.", cultureName);
+            return CultureInfo.CurrentUICulture;
+        }
     }
 
     #endregion
 
     /// <summary>
-    /// Stops and disposes the application host, flushes pending log entries, and completes the WPF application shutdown process.
+    /// Shuts down the application host and logging, unregisters application exception handlers, and completes application exit.
     /// </summary>
     protected override void OnExit(ExitEventArgs e)
     {
-        if (_host is not null)
+        try
         {
-            try
+            if (_host is not null)
             {
-                _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Application host shutdown failed.");
-            }
-            finally
-            {
-                _host.Dispose();
+                try
+                {
+                    Task.Run(() =>
+                        _host.StopAsync(TimeSpan.FromSeconds(5)))
+                        .GetAwaiter()
+                        .GetResult();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Application host shutdown failed.");
+                }
+                finally
+                {
+                    _host.Dispose();
+                    _host = null;
+                }
             }
         }
+        finally
+        {
+            DispatcherUnhandledException -= OnDispatcherUnhandledException;
+            AppDomain.CurrentDomain.UnhandledException -= OnAppDomainUnhandledException;
+            TaskScheduler.UnobservedTaskException -= OnUnobservedTaskException;
 
-        Log.CloseAndFlush();
+            Log.CloseAndFlush();
 
-        base.OnExit(e);
+            base.OnExit(e);
+        }
     }
 }

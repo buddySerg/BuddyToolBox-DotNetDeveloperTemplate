@@ -1,9 +1,10 @@
 ﻿using BTB.Core.Enums;
 using BTB.Core.Settings;
+using BTB.Services.Theme;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
-namespace BTB.Core.Theme;
+namespace BTB.Features.Core;
 
 /// <summary>
 /// Provides the data and behavior required to select and persist the application theme.

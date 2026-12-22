@@ -10,6 +10,8 @@ x64/
 x86/
 out/
 logs/
+Installer/publish
+Installer/releases
 
 ############################
 # Visual Studio

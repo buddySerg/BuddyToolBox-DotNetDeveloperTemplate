@@ -1,11 +1,11 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 
-using BTB.Core.Localization;
+using BTB.Services.Localization;
 
 using Wpf.Ui.Controls;
 
-namespace BTB.Core.Dialogs;
+namespace BTB.Services.Dialogs;
 
 /// <summary>
 /// Provides methods for displaying localized content dialogs.
@@ -75,7 +75,7 @@ public sealed class DialogService : IDialogService
     /// <summary>
     /// Creates a content dialog for the application's main window.
     /// </summary>
-    private ContentDialog CreateDialog(object content, string? title, DialogOptions options)
+    private static ContentDialog CreateDialog(object content, string? title, DialogOptions options)
     {
         Window window = Application.Current.MainWindow ?? throw new InvalidOperationException("There is no active main window.");
 
@@ -130,19 +130,34 @@ public sealed class DialogService : IDialogService
         if (options.PrimaryButtonValidation != null)
         {
             bool allowClose = false;
+            bool isValidating = false;
 
             dialog.ButtonClicked += async (sender, args) =>
             {
-                if (args.Button != ContentDialogButton.Primary)
+                if (args.Button != ContentDialogButton.Primary || isValidating)
                 {
                     return;
                 }
 
-                allowClose = await options.PrimaryButtonValidation();
+                isValidating = true;
 
-                if (allowClose)
+                try
                 {
-                    dialog.Hide();
+                    allowClose = await options.PrimaryButtonValidation();
+
+                    if (allowClose)
+                    {
+                        // Hide with an explicit result, otherwise ShowAsync returns None instead of Primary.
+                        dialog.Hide(ContentDialogResult.Primary);
+                    }
+                }
+                catch (Exception)
+                {
+                    allowClose = false;
+                }
+                finally
+                {
+                    isValidating = false;
                 }
             };
 
@@ -165,17 +180,12 @@ public sealed class DialogService : IDialogService
     {
         DialogOptions dialogOptions = new DialogOptions
         {
-            CloseButtonText = _localization["Common.Ok"]
+            CloseButtonText = string.IsNullOrWhiteSpace(closeButtonText) ? _localization["Common.Ok"] : closeButtonText
         };
 
         if (!string.IsNullOrWhiteSpace(primaryButtonText))
         {
             dialogOptions.PrimaryButtonText = primaryButtonText;
-        }
-
-        if (!string.IsNullOrWhiteSpace(closeButtonText))
-        {
-            dialogOptions.CloseButtonText = closeButtonText;
         }
 
         return dialogOptions;

@@ -4,7 +4,7 @@
   
   	<!-- Application -->
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows7.0</TargetFramework>
     <UseWPF>true</UseWPF>
 	  <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -28,6 +28,9 @@
 	  <Copyright>© 2026 BuddyToolBox. All rights reserved.</Copyright>
     <Version>1.0.2</Version>
 
+    <!-- Application Folder Name -->
+    <ApplicationFolderName>BuddyToolBox</ApplicationFolderName>
+
     <!-- Features -->
     <EnableAuthentication>true</EnableAuthentication>
 	
@@ -50,14 +53,13 @@
     <BuildInfoLines Include="namespace BTB.Core%3B" />
     <BuildInfoLines Include="public static partial class ApplicationBuildInfo" />
     <BuildInfoLines Include="{" />
-
-    <BuildInfoLines Include="    public const string Company = &quot;$(Company)&quot;%3B" />
-    <BuildInfoLines Include="    public const string Product = &quot;$(Product)&quot;%3B" />
-    <BuildInfoLines Include="    public const string Copyright = &quot;$(Copyright)&quot;%3B" />
-    
-    <BuildInfoLines Include="    public const string ApiUrl = @&quot;$(ApiUrl)&quot;%3B" />
-    <BuildInfoLines Include="    public const string Version = &quot;$(Version)&quot;%3B" />
-    <BuildInfoLines Include="    public const bool AuthenticationEnabled = $(EnableAuthentication)%3B" />
+    <BuildInfoLines Include="    public static readonly string Company = &quot;$(Company)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly string Product = &quot;$(Product)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly string Copyright = &quot;$(Copyright)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly string ApiUrl = @&quot;$(ApiUrl)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly string ApplicationFolderName = &quot;$(ApplicationFolderName)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly string Version = &quot;$(Version)&quot;%3B" />
+    <BuildInfoLines Include="    public static readonly bool AuthenticationEnabled = $(EnableAuthentication)%3B" />
     
     <BuildInfoLines Include="   }" />
   </ItemGroup>
@@ -80,20 +82,21 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
 	
     <!-- Entity Framework Packages -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="11.0.1" />
+  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
 	
     <!-- Extensions Packages -->
-    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
-	  <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+	  <PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.1" />
 
     <!-- Serilog Packages -->
     <PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.1" />
     <PackageReference Include="Serilog.Settings.Configuration" Version="11.0.1" />
+    <PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="Serilog.Sinks.Async" Version="2.*" />
-	
+
     <!-- WPF-UI Packages -->
     <PackageReference Include="WPF-UI" Version="4.3.0" />	
   </ItemGroup>

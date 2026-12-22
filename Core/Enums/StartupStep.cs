@@ -2,11 +2,12 @@
 
 public enum StartupStep
 {
+    InitialisingApplication,
+    UpdatingDatabase,
+    StartingApplication,
     StartingServices,
     LoadingSettings,
-    UpdatingDatabase,
     ApplyingLanguage,
     ApplyingTheme,
-    LoadingUsers,
-    StartingApplication
+    LoadingUsers
 }

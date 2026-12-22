@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Globalization;
 
-namespace BTB.Core.Localization;
+namespace BTB.Services.Localization;
 
 /// <summary>
 /// Provides localized strings and manages the application's current UI culture.

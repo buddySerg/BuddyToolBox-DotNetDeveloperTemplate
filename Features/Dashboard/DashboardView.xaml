@@ -132,14 +132,35 @@
                             Grid.Row="1"
                             Grid.Column="1"
                             Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Style.Value}" Text="{Binding VersionCheckResponse.CurrentVersion}" />
-                            <TextBlock Margin="15,0,0,0" Visibility="{Binding VersionCheckResponse.UpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
-                                <Hyperlink Command="{Binding OpenDownloadPageCommand}" FontSize="14">
-                                    Download
-                                </Hyperlink>
-                            </TextBlock>
-                        </StackPanel>
 
+                            <TextBlock Style="{StaticResource Style.Value}" Text="{Binding VersionCheckResponse.CurrentVersion}" />
+
+                            <TextBlock
+                                Margin="15,0,0,0"
+                                Cursor="Hand"
+                                Foreground="{StaticResource Brush.AccentColor}"
+                                Text="Download"
+                                Visibility="{Binding VersionCheckResponse.UpdateAvailable, Converter={StaticResource BooleanToVisibilityConverter}}">
+
+                                <TextBlock.InputBindings>
+                                    <MouseBinding Command="{Binding OpenDownloadPageCommand}" MouseAction="LeftClick" />
+                                </TextBlock.InputBindings>
+
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextDecorations" Value="{x:Null}" />
+
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="FontWeight" Value="SemiBold" />
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+
+                            </TextBlock>
+
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
             </ui:Card>
